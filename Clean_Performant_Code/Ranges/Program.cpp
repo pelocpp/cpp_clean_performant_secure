@@ -24,6 +24,7 @@ namespace Ranges_Demo
     extern void  ranges_example_variant();
     extern void  ranges_example_unordered_map();
     extern void  ranges_example_trim_alpha_tolower();
+    extern void  ranges_example_measuring_runtimes();
 }
 
 int main()
@@ -50,6 +51,7 @@ int main()
     ranges_example_variant();
     ranges_example_unordered_map();
     ranges_example_trim_alpha_tolower();
+    ranges_example_measuring_runtimes();
 
     return 0;
 }

@@ -2,6 +2,8 @@
 // Ranges.cpp
 // ===========================================================================
 
+#include "..\\LoggerUtility\\ScopedTimer.h"
+
 #include <algorithm>
 #include <cctype>
 #include <cstddef>
@@ -799,6 +801,134 @@ namespace Ranges_Demo {
 
         word = trimToWord(word);
         std::println("Word: {}", word);
+    }
+
+    // =======================================================================
+    // measuring run times:
+    // cheap operations on a lot of data, all results are needed;
+    // the cost is no longer the predicate, but moving data through memory;
+    // "Sum of the doubled values of all numbers divisible by 3"
+    // (use Release-Mode)
+
+    static bool isDivisibleBy3(int n) { return n % 3 == 0; }
+    
+    static std::int64_t twice(int n) { return 2LL * n; }
+
+    static void report(std::string_view name, std::int64_t checksum)
+    {
+        std::println("{}: checksum: {}", name, checksum);
+    }
+
+    static std::int64_t memoryBoundClassic(const std::vector<int>& numbers)
+    {
+        // intermediate container 1: ~1/3 of the data is written ...
+        std::vector<int> divisible;
+        std::copy_if(
+            numbers.begin(), 
+            numbers.end(), 
+            std::back_inserter(divisible), 
+            isDivisibleBy3
+        );
+
+        // intermediate container 2: ... and again, now with 8 byte elements
+        std::vector<std::int64_t> doubled;
+        std::transform(
+            divisible.begin(), 
+            divisible.end(), 
+            std::back_inserter(doubled), 
+            twice
+        );
+
+        // ... and everything is read a third time
+        auto result = std::accumulate(
+            doubled.begin(), 
+            doubled.end(),
+            std::int64_t{ 0 }
+        );
+        
+        return result;
+    }
+
+    static std::int64_t memoryBoundRanges(const std::vector<int>& numbers)
+    {
+        auto pipeline = numbers
+            | std::views::filter(isDivisibleBy3)
+            | std::views::transform(twice);
+
+        // one pass over the data, no allocations
+        // needed: implicit conversion from int to std::int64_t
+        std::int64_t sum = 0;
+        for (auto n : pipeline) {
+            sum += n;
+        }
+
+        return sum;
+    }
+
+    // For reference:
+    // the hand-written fused loop, which is what the compiler
+    // tries to turn the ranges pipeline into
+    static std::int64_t memoryBoundHandwritten(const std::vector<int>& numbers)
+    {
+        std::int64_t sum = 0;
+        for (int n : numbers) {
+            if (n % 3 == 0) {
+                sum += 2LL * n;
+            }
+        }
+        return sum;
+    }
+
+    void ranges_example_measuring_runtimes()
+    {
+        constexpr int start = 1'000'000;
+        constexpr int size = 5'000'000;
+
+        // source data, creation is not part of the measurement
+        std::vector<int> numbers(size);
+        std::iota(
+            numbers.begin(),
+            numbers.end(),
+            start
+        );
+
+        // ---------------------------------------------------------------
+        // scenario uses much more data, so the vectors do not fit into the CPU cache
+        std::println("Scenario: memory-bound, cheap operations, all results needed");
+        std::println();
+
+        std::vector<int> bigNumbers(100'000'000);
+        std::iota(
+            bigNumbers.begin(), 
+            bigNumbers.end(), 
+            0
+        );
+        std::println("Source: {} numbers", bigNumbers.size());
+
+        {
+            ScopedTimer guard;
+            std::int64_t checksum = 0;
+            checksum = memoryBoundClassic(bigNumbers);
+            report("STL           ", checksum);
+        }
+
+        std::println();
+
+        {
+            ScopedTimer guard;
+            std::int64_t checksum = 0;
+            checksum = memoryBoundRanges(bigNumbers);
+            report("std::ranges   ", checksum);
+        }
+
+        std::println();
+
+        {
+            ScopedTimer guard;
+            std::int64_t checksum = 0;
+            checksum = memoryBoundHandwritten(bigNumbers);
+            report("hand-written ", checksum);
+        }
     }
 }
 

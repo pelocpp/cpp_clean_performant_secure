@@ -28,7 +28,8 @@
   * [Erstes Beispiel: `std::variant`](#link18)
   * [Zweites Beispiel: `std::unordered_map`](#link19)
   * [Drittes Beispiel: *Trimming* von Zeichenketten](#link20)
-  * [Literatur](#link21)
+  * [Viertes Beispiel: Ein Zeitvergleich](#link21)
+  * [Literatur](#link22)
 
 ---
 
@@ -996,7 +997,7 @@ one two three four five
 
 ---
 
-## Drittes Beispiel: *Trimming* von Zeichenketten <a name="link19"></a>
+## Drittes Beispiel: *Trimming* von Zeichenketten <a name="link20"></a>
 
 In diesem Beispiel betrachen wir Zeichenketten.
 Mit einer Funktion `trimAlphaToLower` wollen wir nicht-alphabetische Zeichen am Anfang und Ende entfernen.
@@ -1045,7 +1046,113 @@ Word: hello
 
 ---
 
-## Literatur <a name="link21"></a>
+## Viertes Beispiel: Ein Zeitvergleich <a name="link21"></a>
+
+Wann kann man bei Verwendung der *ranges*-Bibliothek Zeit einsparen?
+Zum Beispiel bei der Vermeidung von Zwischenspeichern, wenn der Arbeitsaufwand pro Element gering ist.
+
+Ein Beispiel hierfür ist eine Kette aus Filter-, Transformations- und Summierungsoperationen auf einem großen Vektor einfacher Werte.
+
+Bei der klassischen Vorgehensweise wird nach jedem Schritt ein Vektor alloziert und beschrieben,
+um ihn anschließend wieder auszulesen. Die &bdquo;lazy&rdquo; (verzögerte) Variante
+hingegen führt einen einzigen Durchlauf ohne zusätzliche Allokationen durch.
+
+Dies ist besonders dann vorteilhaft, wenn die Schleife eher durch die Speicherbandbreite als durch die Rechenleistung begrenzt wird.
+Eine Leistungssteigerung ist jedoch nicht garantiert:
+Der tatsächliche Gewinn hängt von der Datenmenge sowie davon ab, wie effizient der Compiler die Operationskette optimiert.
+
+*Beispiel*:
+
+```cpp
+01: std::int64_t memoryBoundClassic(const std::vector<int>& numbers)
+02: {
+03:     // intermediate container 1: ~1/3 of the data is written ...
+04:     std::vector<int> divisible;
+05:     std::copy_if(
+06:         numbers.begin(), 
+07:         numbers.end(), 
+08:         std::back_inserter(divisible), 
+09:         isDivisibleBy3
+10:     );
+11: 
+12:     // intermediate container 2: ... and again, now with 8 byte elements
+13:     std::vector<std::int64_t> doubled;
+14:     std::transform(
+15:         divisible.begin(), 
+16:         divisible.end(), 
+17:         std::back_inserter(doubled), 
+18:         twice
+19:     );
+20: 
+21:     // ... and everything is read a third time
+22:     auto result = std::accumulate(
+23:         doubled.begin(), 
+24:         doubled.end(),
+25:         std::int64_t{ 0 }
+26:     );
+27:         
+28:     return result;
+29: }
+```
+
+versus
+
+*Beispiel*:
+
+```cpp
+01: std::int64_t memoryBoundRanges(const std::vector<int>& numbers)
+02: {
+03:     auto pipeline = numbers
+04:         | std::views::filter(isDivisibleBy3)
+05:         | std::views::transform(twice);
+06: 
+07:     // one pass over the data, no allocations
+08:     // needed: implicit conversion from int to std::int64_t
+09:     std::int64_t sum = 0;
+10:     for (auto n : pipeline) {
+11:         sum += n;
+12:     }
+13: 
+14:     return sum;
+15: }
+```
+
+versus
+
+*Beispiel*:
+
+```cpp
+01: std::int64_t memoryBoundHandwritten(const std::vector<int>& numbers)
+02: {
+03:     std::int64_t sum = 0;
+04:     for (int n : numbers) {
+05:         if (n % 3 == 0) {
+06:             sum += 2LL * n;
+07:         }
+08:     }
+09:     return sum;
+10: }
+```
+
+*Ausgabe*:
+
+```
+Scenario: memory-bound, cheap operations, all results needed
+
+STL           : checksum: 3333333366666666
+Elapsed time: 363 milliseconds.
+
+std::ranges   : checksum: 3333333366666666
+Elapsed time: 166 milliseconds.
+
+hand-written : checksum: 3333333366666666
+Elapsed time: 62 milliseconds.
+```
+
+
+---
+
+## Literatur <a name="link22"></a>
 
 Die Beispiele und Anregungen dieses Abschnitts wurden sehr stark inspiriert von dem Aufsatz
 [&bdquo;C++ 20 Ranges. Practical examples&rdquo;](https://indico.gsi.de/event/19561/contributions/78837/attachments/46921/67160/cpp_ranges.pdf)
