@@ -56,7 +56,7 @@
 
     Einziger Wermutstropfen dieser exzellenten Website:
     Nicht alle Guidelines sind einfach zu Lesen, eine gewisse Erfahrung
-    in der C++&ndash;Programmierung ist Vorraussetzung.
+    in der C++&ndash;Programmierung ist Voraussetzung.
 
 ---
 

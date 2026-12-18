@@ -46,10 +46,10 @@ namespace Ranges_Demo {
 
     // =======================================================================
     // Use of Range Concepts
-    // Beispiel: 
-    // std::list ist ein bidirektionaler Range
-    // Der Algorithmus std::sort erwartet einen Random Access Range
-    // Compilation error random_access_range not satisfied
+    // Example:
+    // std::list is a bidirectional range
+    // The algorithm std::sort expects a random-access range
+    // Compilation error "random_access_range not satisfied"
 
     static void stl_example_without_use_of_concepts()
     {
@@ -80,7 +80,7 @@ namespace Ranges_Demo {
     {
         std::vector<int> numbers = { 1, 2, 3, 4, 5, 6 };
 
-        auto view = std::ranges::take_view{ numbers, 3 };
+        auto view = std::ranges::take_view{ numbers, 3 };  // a take_view-object
 
         std::ranges::for_each(
             view,
@@ -91,11 +91,13 @@ namespace Ranges_Demo {
     // =======================================================================
     // Range Adaptors
 
-    void ranges_range_adaptors_last_example_improved()
+    void ranges_range_adaptors_objects()
     {
-        std::vector<int> numbers = { 1, 2, 3, 4, 5, 6 };
+        std::vector<int> numbers = { 1, 2, 3, 4, 5, 6 };  // container
 
-        auto view = numbers | std::views::take(3);
+        auto adapter = std::views::take(3);               // adapter-object (no data yet):
+
+        auto view = numbers | adapter;                    // view object
             
         for (auto n : view) {
             std::print("{} ", n);
@@ -218,7 +220,8 @@ namespace Ranges_Demo {
             | std::views::transform([](auto i) { return i * i; })
             | std::ranges::to<std::vector>();
 
-        // squares are still calculated here / squares is of type std::vector<int>
+        // squares were already calculated by std::ranges::to above;
+        // the loop only reads a std::vector<int>
         for (auto n : squares) {
             std::print("{} ", n);
         }
@@ -265,7 +268,7 @@ namespace Ranges_Demo {
         }
         std::println();
 
-        // use infinite std::views::iota with begin value - this is an infinite loop
+        // use infinite std::views::iota without take or take_while - this is an infinite loop
         //for (int n : std::views::iota(0)) {
         //    std::print("{} ", n);
         //}
@@ -277,11 +280,14 @@ namespace Ranges_Demo {
     // predicate returns true if num is prime
     static bool isPrime(int num)
     {
-        if (num <= 1) return false;
+        if (num < 2) return false;
+        if (num == 2) return true;
         if (num % 2 == 0) return false;
 
-        for (int i = 2; i * i <= num; ++i) {
-            if (num % i == 0) return false;
+        for (int i = 3; i * i <= num; i += 2) {
+            if (num % i == 0) {
+                return false;
+            }
         }
 
         return true;
@@ -292,7 +298,7 @@ namespace Ranges_Demo {
         // generate an infinite range starting from 2
         auto numbers = std::ranges::iota_view{ 2 };
 
-        // filter the numbers to keep only prime numbers and take the first 20 ones
+        // filter the numbers to keep only prime numbers and take the first 20
         auto primeNumbers = numbers
             | std::views::filter(isPrime)
             | std::views::take(20);

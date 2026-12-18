@@ -61,7 +61,7 @@ also für *Clean Code*.
   * *Beispiele*:<br />
   `std::array`, `std::vector`, `std::string_view`, `std::span`, Array im C-Stil usw.
 
-  * Vorraussetzungen zum Gebrauch der Bibliothek:
+  * Voraussetzungen zum Gebrauch der Bibliothek:
  
 ```cpp
 #include <ranges>
@@ -444,33 +444,36 @@ Wir betrachten ein Beispiel zur Berechnung von Primzahlen:
 *Beispiel*:
 
 ```cpp
-01: bool isPrime(int num)
+01: static bool isPrime(int num)
 02: {
-03:     if (num <= 1) return false;
-04:     if (num % 2 == 0) return false;
-05: 
-06:     for (int i = 2; i * i <= num; ++i) {
-07:         if (num % i == 0) return false;
-08:     }
-09: 
-10:     return true;
-11: }
+03:     if (num < 2) return false;
+04:     if (num == 2) return true;
+05:     if (num % 2 == 0) return false;
+06: 
+07:     for (int i = 3; i * i <= num; i += 2) {
+08:         if (num % i == 0) {
+09:             return false;
+10:         }
+11:     }
 12: 
-13: void test()
-14: {
-15:     // generate an infinite range starting from 2
-16:     auto numbers = std::ranges::iota_view{ 2 };
-17: 
-18:     // filter the numbers to keep only prime numbers and take the first 20 ones
-19:     auto primeNumbers = numbers
-20:         | std::views::filter(isPrime)
-21:         | std::views::take(20);
-22: 
-23:     // print the first 20 prime numbers
-24:     for (int prime : primeNumbers) {
-25:         std::print("{} ", prime);
-26:     }
-27: }
+13:     return true;
+14: }
+15: 
+16: void test()
+17: {
+18:     // generate an infinite range starting from 2
+19:     auto numbers = std::ranges::iota_view{ 2 };
+20: 
+21:     // filter the numbers to keep only prime numbers and take the first 20 ones
+22:     auto primeNumbers = numbers
+23:         | std::views::filter(isPrime)
+24:         | std::views::take(20);
+25: 
+26:     // print the first 20 prime numbers
+27:     for (auto prime : primeNumbers) {
+28:         std::print("{} ", prime);
+29:     }
+30: }
 ```
 
 *Ausgabe*:

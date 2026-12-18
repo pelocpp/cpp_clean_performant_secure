@@ -7,7 +7,7 @@ namespace Ranges_Demo
     extern void  comparison_iterators_vs_ranges();
     extern void  ranges_example_concepts();
     extern void  ranges_views();
-    extern void  ranges_range_adaptors_last_example_improved();
+    extern void  ranges_range_adaptors_objects();
     extern void  ranges_range_adaptors();
     extern void  ranges_range_adaptors_classic();
     extern void  ranges_composition_of_views();
@@ -33,7 +33,7 @@ int main()
     comparison_iterators_vs_ranges();
     ranges_example_concepts();
     ranges_views();
-    ranges_range_adaptors_last_example_improved();
+    ranges_range_adaptors_objects();
     ranges_range_adaptors();
     ranges_range_adaptors_classic();
     ranges_composition_of_views();
