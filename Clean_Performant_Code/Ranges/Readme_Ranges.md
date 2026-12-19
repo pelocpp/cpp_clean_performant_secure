@@ -11,10 +11,11 @@
   * [Allgemeines](#link1)
   * [Was ist ein *Range*](#link2)
   * [*Ranges* versus traditionelle Iteratoren im Vergleich](#link3)
-  * [Ranges und Concepts (Konzepte)](#link4)
+  * [Ranges und Concepts (Bereiche und Konzepte)](#link4)
+  * [Range Adaptoren](#)
   * [*Views* (Ansichten)](#link5)
   * [*Function Composition, Pipelines* (Komposition von Funktionen)](#link6)
-  * [*Range Adaptors* (Bereichsadapter)](#link7)
+  * [*Range Adaptors* (Bereichsadaptoren)](#link7)
   * [*Lazy Evaluation* (*Lazy* Auswertung)](#link8)
   * [*Eager Evaluation* (*Gierige* Auswertung)](#link9)
   * [Begrenzte vs. unbegrenzte (unendliche) Ranges](#link10)
@@ -70,6 +71,10 @@ also für *Clean Code*.
 
   * Die Datentypen der `std::ranges`-Bibliothek liegen im Namensraum `std::ranges`.
 
+
+TBD: Liste aller Ranges in C++
+
+
 ---
 
 ## *Ranges* versus traditionelle Iteratoren im Vergleich <a name="link3"></a>
@@ -99,7 +104,7 @@ also für *Clean Code*.
 
 ---
 
-## Ranges und Concepts (Konzepte) <a name="link4"></a>
+## Ranges und Concepts (Bereiche und Konzepte) <a name="link4"></a>
 
   * Der Gebrauch von *Range Concepts* trägt dazu bei, bessere und verständlichere Fehlermeldungen zu generieren.
   Die Fehlermeldungen, die bei klassischem C++ und der STL erscheinen,
@@ -154,9 +159,11 @@ Dieses Mal finden wir die Zeilennummer 20 und die korrekte Zuordnung zur Quellda
 
 ---
 
-## *Views* (Ansichten) <a name="link5"></a>
+## Range Adaptoren und *Views* (Ansichten) <a name="link"></a>
 
-  * Views sind so genannte *Lightweight Ranges* (*leichtgewichtige Bereiche*).
+Um mit Bereichen (*Ranges*) zu arbeiten, führt die Ranges Bibliothek das Konzept der &bdquo;Views&rdquo; ein.
+Views sind so genannte *Lightweight Ranges* (*leichtgewichtige Bereiche*),
+die sich kostengünstig erstellen sowie kopieren oder verschieben lassen.
 
   * Views besitzen *non-owning* (nicht besitzende) Referenzen der Daten.
 
@@ -165,6 +172,52 @@ Dieses Mal finden wir die Zeilennummer 20 und die korrekte Zuordnung zur Quellda
 
   * Views benötigen eine konstante Zeitkomplexität zum Kopieren, Verschieben oder Zuweisen von Ansichten.
 
+Views werden üblicherweise dazu verwendet, eine Teilmenge der Elemente eines
+zugrunde liegenden Bereichs &ndash; gegebenenfalls nach einer optionalen Transformation &ndash; ad hoc zu verarbeiten.
+So lässt sich beispielsweise eine View nutzen, um lediglich über die ersten drei Elemente eines Bereichs zu iterieren:
+
+```cpp
+01: std::vector<int> numbers = { 1, 2, 3, 4, 5, 6 };
+02: 
+03: for (auto elem : std::views::take(numbers, 3)) {
+04:     std::print("{} ", elem);
+05: }
+```
+
+*Ausgabe*:
+
+```
+1 2 3
+```
+
+`std::views::take()` ist ein Range-Adaptor, der eine View erstellt, die auf dem übergebenen Range `numbers` operiert.
+
+In diesem Fall erzeugt `take()` eine View auf die ersten `n` (hier `n` gleich 3) Elemente eines übergebenen Bereichs
+(sofern solche vorhanden sind). Mit
+
+`std::views::take(numbers, 3)`
+
+erhalten wir also eine View auf `numbers`, die mit dem dritten Element endet
+(oder mit dem letzten Element, falls weniger als drei Elemente vorhanden sind).
+
+Im Namensraum `std::views` werden verschiedene Range-Adaptoren und -Fabriken zur Erstellung von &bdquo;Views&rdquo; bereitgestellt.
+
+Die so erzeugten Views bieten die übliche Schnittstelle für Bereiche:
+Mit `begin()`, `end()` und dem Operator `++` kann man über die Elemente iterieren,
+während der Operator `*` den Zugriff auf die jeweiligen Werte ermöglicht.
+
+---
+
+## Pipelines von Ranges und Views <a name="link"></a>
+
+Komposition von Ranges und Views
+
+
+WEITER : Ninoioai
+
+---
+
+## *Views* (Ansichten) <a name="link5"></a>
 
 *Syntax*:
 
@@ -193,7 +246,7 @@ std::ranges::operation_view { range, arguments... }
 ```
 
 Normalerweise werden Ansichten nicht mit ihren Konstruktoren,
-sondern durch *Range Adaptoren* (Bereichsadapter) erstellt.
+sondern durch *Range Adaptoren* (Bereichsadaptoren) erstellt.
 
 ---
 
@@ -262,13 +315,13 @@ sondern durch *Range Adaptoren* (Bereichsadapter) erstellt.
 
 ---
 
-## *Range Adaptors* (Bereichsadapter) <a name="link7"></a>
+## *Range Adaptors* (Bereichsadaptoren) <a name="link7"></a>
 
-  * Bereichsadapter sind Hilfsfunktionen, die Views erstellen,
+  * Bereichsadaptoren sind Hilfsfunktionen, die Views erstellen,
   wie beispielsweise `views::filter` , `views::transform` 
   und `views::take`.
 
-  * Es ist vorzuziehen, Adapter zum Erstellen von Ansichten zu verwenden, da sie Optimierungen ermöglichen:
+  * Es ist vorzuziehen, Adaptoren zum Erstellen von Ansichten zu verwenden, da sie Optimierungen ermöglichen:
 
 ```cpp
 range | std::ranges::views::operation(arguments...)
@@ -281,7 +334,7 @@ range | std::views::operation(arguments...)
 ```
 
 
-  * Bereichsadapter können zusammengesetzt werden (*Composition*),
+  * Bereichsadaptoren können zusammengesetzt werden (*Composition*),
   um komplexe *Data Processing Pipelines* (Datenverarbeitungspipelines) effizient aufzubauen.
 
 Das letzte Beispiel
@@ -297,7 +350,7 @@ Das letzte Beispiel
 08: );
 ```
 
-sieht mit Bereichsadaptern so aus:
+sieht mit Bereichsadaptoren so aus:
 
 ```cpp
 01: std::vector<int> numbers = { 1, 2, 3, 4, 5, 6 };

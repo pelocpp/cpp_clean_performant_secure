@@ -76,6 +76,30 @@ namespace Ranges_Demo {
     }
 
     // =======================================================================
+    // Views and range adaptors
+
+    //for (const auto& elem : std::views::take(coll, 5)) {
+    //    ...
+    //}
+
+
+    void ranges_views_and_range_adaptors()
+    {
+        std::vector<int> numbers = { 1, 2, 3, 4, 5, 6 };
+
+        for (auto elem : std::views::take(numbers, 3)) {
+            std::print("{} ", elem);
+        }
+
+        //auto view = std::ranges::take_view{ numbers, 3 };  // a take_view-object
+
+        //std::ranges::for_each(
+        //    view,
+        //    [](auto n) { std::print("{} ", n); }
+        //);
+    }
+
+    // =======================================================================
     // Views
 
     void ranges_views()
@@ -97,9 +121,9 @@ namespace Ranges_Demo {
     {
         std::vector<int> numbers = { 1, 2, 3, 4, 5, 6 };  // container
 
-        auto adapter = std::views::take(3);               // adapter-object (no data yet):
+        auto adaptor = std::views::take(3);               // adapter-object (no data yet):
 
-        auto view = numbers | adapter;                    // view object
+        auto view = numbers | adaptor;                    // view object
             
         for (auto n : view) {
             std::print("{} ", n);
