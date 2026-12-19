@@ -247,25 +247,24 @@ Beide Varianten führen exakt zum gleichen Ergebnis und Verhalten:
 Es wird jeweils ein `std::ranges::take_view`-Objekt erzeugt und die Ausgabe ist `1 2 3`.
 
 Der Unterschied liegt darin, wie das Objekt erzeugt wird &ndash; und welche Vorteile `std::views::take` in komplexeren Szenarien bietet.
-
 Hier sind die Unterschiede im Detail:
 
 #### Funktionsobjekt vs. Klassentemplate
 
-  * `std::views::take`<br />Das ist ein globales Funktionsobjekt, das Range Adaptor Objekt (*Customization Point Object*).
-	 Wenn man es aufrufst, entscheidet es intelligent, was die beste Rückgabe ist.
+  * `std::views::take`<br />Das ist ein globales Funktionsobjekt, das so genannte *Range Adaptor Closure Object* (*Customization Point Object*).
+	 Wenn man es aufruft, entscheidet es intelligent, was die beste Rückgabe ist.
   * `std::ranges::take_view`<br />Das ist die eigentliche Klasse des View-Typs (ein Klassentemplate). Hier ruft man direkt den Konstruktor auf.
 
-#### Optimierungen (&bdquo;Kurzschluss&rdquo;-Verhalten)
+#### Optimierungen
 
 `std::views::take` ist &bdquo;schlauer&rdquo; als der direkte Konstruktor von `take_view`.
 Wenn man `std::views::take` auf bestimmte Typen anwendet,
 gibt es kein `take_view` zurück, sondern einen einfacheren, flacheren Typ:
-  * Leeres Range-Objekt: `std::views::take(std::views::empty<int>, 3)` gibt einfach wieder `std::views::empty<int>` zurück.
-  * `std::span` oder `std::string_view`: Wenn man `std::views::take` auf ein `std::span`-Objekt anwendet, gibt es direkt einen gekürztes `std::span`-Objekt zurück (z. B. via `.subspan(0, n)`),
+  * Leeres Range-Objekt<br />`std::views::take(std::views::empty<int>, 3)` gibt einfach wieder `std::views::empty<int>` zurück.
+  * `std::span` oder `std::string_view`<br />Wenn man `std::views::take` auf ein `std::span`-Objekt anwendet, gibt es direkt einen gekürztes `std::span`-Objekt zurück (z. B. via `.subspan(0, n)`),
 	anstatt ihn unnötig in ein `take_view`-Objekt einzupacken.
-  * Verschachtelung: `std::views::take(std::views::take(numbers, 5), 3)` wird direkt zu einem einzigen `take_view` mit der Länge 3 vereinfacht, statt zwei Objekte ineinander zu schachteln.
-    (die endgültige Länge ist tatsächlich 3 bzw. allgemein das Minimum beider Werte, also `std::min(5, 3)`).
+  * Verschachtelung<br />`std::views::take(std::views::take(numbers, 5), 3)` wird direkt zu einem einzigen `take_view` mit der Länge 3 vereinfacht, statt zwei Objekte ineinander zu schachteln.
+    Die endgültige Länge ist hier tatsächlich 3 bzw. allgemein das Minimum beider Werte, also `std::min(5, 3)`.
 
 `std::ranges::take_view{ numbers, 3 }` hingegen erzwingt immer die Erstellung einer `take_view`-Instanz &ndash; ohne diese Optimierungen.
 
@@ -280,14 +279,14 @@ auto result = numbers | std::views::filter(...) | std::views::take(3);
 
 Mit `std::ranges::take_view` ist diese Schreibweise nicht möglich.
 
-Im normalen Code sollte ma fast immer `std::views::take` (bzw. die Pipe-Syntax `numbers | std::views::take(3)`) verwenden,
+Im normalen Code sollte man fast immer `std::views::take` (bzw. die Pipe-Syntax `numbers | std::views::take(3)`) verwenden,
 da es lesbarer ist, sich verketten lässt und unter der Haube oft effizientere Typen erzeugt.
 
 | Merkmal | `std::views::take(r, n)` | `std::ranges::take_view{r, n}` |
 | :- | :- | :- |
 | Art | Funktionsobjekt (Range Adaptor) | Klassentemplate (View-Typ) |
-| Typ-Optimierung | Ja (gibt oft flachere Typen zurück) | Nein (erzeugt immer take_view) |
-| Pipe-Syntax<br/>(|) | Ja<br/>`(r | std::views::take(n))` | Nein |
+| Typ-Optimierung | Ja (gibt oft flachere Typen zurück) | Nein (erzeugt immer `take_view`) |
+| Pipe-Syntax<br/>(`|`) | Ja<br/>`(r | std::views::take(n))` | Nein |
 | Empfehlung | Standardwahl im Alltag | Nur nötig, wenn explizit der Typ `take_view` verlangt wird |
 *Tabelle* 1: Vergleich von `std::views::take(r, n)` und `std::ranges::take_view{r, n}` im Überblick.
 
