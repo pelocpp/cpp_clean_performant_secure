@@ -87,16 +87,43 @@ namespace Ranges_Demo {
     {
         std::vector<int> numbers = { 1, 2, 3, 4, 5, 6 };
 
-        for (auto elem : std::views::take(numbers, 3)) {
-            std::print("{} ", elem);
+        // a) short notation
+        for (auto n : std::views::take(numbers, 3)) {
+            std::print("{} ", n);
         }
+        std::println();
 
-        //auto view = std::ranges::take_view{ numbers, 3 };  // a take_view-object
+        // a) another short notation
+        for (auto n : std::ranges::take_view{ numbers, 3 }) {
+            std::print("{} ", n);
+        }
+        std::println();
+    }
 
-        //std::ranges::for_each(
-        //    view,
-        //    [](auto n) { std::print("{} ", n); }
-        //);
+    void ranges_views_and_range_adaptors_legacy()
+    {
+        std::vector<int> numbers = { 1, 2, 3, 4, 5, 6 };
+
+        // a) short notation
+        for (auto n : std::views::take(numbers, 3)) {
+            std::print("{} ", n);
+        }
+        std::println();
+
+        // b) longer notation
+        auto view = std::ranges::take_view{ numbers, 3 };  // a std::ranges::take_view object
+
+        for (auto n : view) {
+            std::print("{} ", n);
+        }
+        std::println();
+
+        // c) instead of range-based for loop: using algorithm std::ranges::for_each
+        std::ranges::for_each(
+            view,
+            [](auto n) { std::print("{} ", n); }
+        );
+        std::println();
     }
 
     // =======================================================================
@@ -106,12 +133,11 @@ namespace Ranges_Demo {
     {
         std::vector<int> numbers = { 1, 2, 3, 4, 5, 6 };
 
-        auto view = std::ranges::take_view{ numbers, 3 };  // a take_view-object
-
-        std::ranges::for_each(
-            view,
-            [](auto n) { std::print("{} ", n); }
-        );
+        // pipeline notation
+        for (auto n : numbers | std::views::take(3)) {
+            std::print("{} ", n);
+        }
+        std::println();
     }
 
     // =======================================================================

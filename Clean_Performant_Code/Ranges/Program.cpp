@@ -35,7 +35,7 @@ int main()
     //comparison_iterators_vs_ranges();
     //ranges_example_concepts();
     ranges_views_and_range_adaptors();
-    //ranges_views();
+    ranges_views();
     //ranges_range_adaptors_objects();
     //ranges_range_adaptors();
     //ranges_range_adaptors_classic();

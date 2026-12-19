@@ -195,7 +195,9 @@ So lässt sich beispielsweise eine View nutzen, um lediglich über die ersten drei
 In diesem Fall erzeugt `take()` eine View auf die ersten `n` (hier `n` gleich 3) Elemente eines übergebenen Bereichs
 (sofern solche vorhanden sind). Mit
 
-`std::views::take(numbers, 3)`
+```
+std::views::take(numbers, 3)
+```
 
 erhalten wir also eine View auf `numbers`, die mit dem dritten Element endet
 (oder mit dem letzten Element, falls weniger als drei Elemente vorhanden sind).
@@ -208,12 +210,88 @@ während der Operator `*` den Zugriff auf die jeweiligen Werte ermöglicht.
 
 ---
 
+## Alternative Syntax für Views <a name="link"></a>
+
+Es gibt eine alternative Syntax für den Aufruf von Range-Adaptoren,
+die auf einem als einzelnes Argument übergebenen Range operieren:
+
+```cpp
+01: std::vector<int> numbers = { 1, 2, 3, 4, 5, 6 };
+02: 
+03: for (auto n : numbers | std::views::take(3)) {
+04:     std::print("{} ", n);
+05: }
+```
+
+Beide Formen sind gleichwertig. Die Pipeline-Syntax macht es jedoch komfortabler,
+eine Abfolge von Views auf einem Bereich (Range) zu erstellen,
+hierzu gleich noch mehr.
+
+*Bemerkung*:<br />
+Es gibt zwei Schreibweisen für die Erzeugung eines `std::ranges::take_view`-Objekts (View),
+die möglicherweise Verwirrung stiften können:
+
+```cpp
+01: std::vector<int> numbers = { 1, 2, 3, 4, 5, 6 };
+02: 
+03: for (auto n : std::views::take(numbers, 3)) {
+04:     std::print("{} ", n);
+05: }
+06: 
+07: for (auto n : std::ranges::take_view{ numbers, 3 }) {
+08:     std::print("{} ", n);
+09: }
+```
+
+Beide Varianten führen exakt zum gleichen Ergebnis und Verhalten:
+Es wird jeweils ein `std::ranges::take_view`-Objekt erzeugt und die Ausgabe ist `1 2 3`.
+
+Der Unterschied liegt darin, wie das Objekt erzeugt wird &ndash; und welche Vorteile `std::views::take` in komplexeren Szenarien bietet.
+
+Hier sind die Unterschiede im Detail:
+
+### i.) Funktionsobjekt vs. Klassentemplate
+
+  * `std::views::take` (Range Adaptor Objekt): Das ist ein globales Funktionsobjekt (*Customization Point Object*). Wenn man es aufrufst, entscheidet es intelligent, was die beste Rückgabe ist.
+  * `std::ranges::take_view` (View-Typ): Das ist die eigentliche Klasse (das Klassentemplate). Hier rufst man direkt den Konstruktor auf.
+
+### ii.) Optimierungen (&bdquo;Kurzschluss&rdquo;-Verhalten)
+
+`std::views::take` ist &bdquo;schlauer&rdquo; als der direkte Konstruktor von `take_view`. Wenn man `std::views::take` auf bestimmte Typen anwendest, gibt es kein `take_view` zurück, sondern einen einfacheren, flacheren Typ:
+  * Leeres Range-Objekt: `std::views::take(std::views::empty<int>, 3)` gibt einfach wieder `std::views::empty<int>` zurück.
+  * `std::span` oder `std::string_view`: Wenn man `std::views::take` auf ein `std::span`-Objekt anwendet, gibt es direkt einen gekürztes `std::span`-Objekt zurück (z. B. via `.subspan(0, n)`), anstatt ihn unnötig in ein `take_view`-Objekt einzupacken.
+  * Verschachtelung: `std::views::take(std::views::take(numbers, 5), 3)` wird direkt zu einem einzigen `take_view` mit der Länge 3 vereinfacht, statt zwei Objekte ineinander zu schachteln.
+
+`std::ranges::take_view{ numbers, 3 }` hingegen erzwingt immer die Erstellung einer `take_view`-Instanz &ndash; ohne diese Optimierungen.
+
+### iii.) Unterstützung für den Pipe-Operator (`|`)
+
+Nur `std::views::take` funktioniert als *Range Adaptor Closure Object* mit dem Pipe-Operator,
+was das Verketten von Operationen deutlich lesbarer macht:
+
+```cpp
+auto result = numbers | std::views::filter(...) | std::views::take(3);
+```
+
+Mit `std::ranges::take_view` ist diese Schreibweise nicht möglich.
+
+Im normalen Code sollte ma fast immer `std::views::take` (bzw. die Pipe-Syntax `numbers | std::views::take(3)`) verwenden,
+da es lesbarer ist, sich verketten lässt und unter der Haube oft effizientere Typen erzeugt.
+
+| Merkmal | `std::views::take(r, n)` | `std::ranges::take_view{r, n}` |
+| Art | Funktionsobjekt (Range Adaptor) | Klassentemplate (View-Typ) |
+| Typ-Optimierung | Ja (gibt oft flachere Typen zurück) | Nein (erzeugt immer take_view) |
+| Pipe-Syntax<br/>(|) | Ja<br/>`(r | std::views::take(n))` | Nein |
+| Empfehlung | Standardwahl im Alltag | Nur nötig, wenn explizit der Typ `take_view` verlangt wird |
+*Tabelle* 1: Vergleich von `std::views::take(r, n)` und `std::ranges::take_view{r, n}` im Überblick.
+
+---
+
 ## Pipelines von Ranges und Views <a name="link"></a>
 
-Komposition von Ranges und Views
 
+WEITER :Komposition von Ranges und Views
 
-WEITER : Ninoioai
 
 ---
 
