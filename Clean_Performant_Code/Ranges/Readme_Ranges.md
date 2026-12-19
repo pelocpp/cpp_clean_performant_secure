@@ -286,7 +286,7 @@ da es lesbarer ist, sich verketten lässt und unter der Haube oft effizientere Ty
 | :- | :- | :- |
 | Art | Funktionsobjekt (Range Adaptor) | Klassentemplate (View-Typ) |
 | Typ-Optimierung | Ja (gibt oft flachere Typen zurück) | Nein (erzeugt immer `take_view`) |
-| Pipe-Syntax<br/>(`\|`) | Ja (`r | std::views::take(n)`) | Nein |
+| Pipe-Syntax<br/>(`\|`) | Ja (`r \| std::views::take(n)`) | Nein |
 | Empfehlung | Standardwahl im Alltag | Nur nötig, wenn explizit der Typ `take_view` verlangt wird |
 
 *Tabelle* 1: Vergleich von `std::views::take(r, n)` und `std::ranges::take_view{r, n}` im Überblick.
