@@ -255,6 +255,10 @@ Hier sind die Unterschiede im Detail:
 	 Wenn man es aufruft, entscheidet es intelligent, was die beste Rückgabe ist.
   * `std::ranges::take_view`<br />Das ist die eigentliche Klasse des View-Typs (ein Klassentemplate). Hier ruft man direkt den Konstruktor auf.
 
+Wir machen die Beobachtung, dass Views normalerweise nicht mit ihren Konstruktoren,
+sondern durch *Range Adaptoren* (Bereichsadaptoren) erstellt werden. 
+Hierfür sprechen einige Gründe.
+
 #### Optimierungen
 
 `std::views::take` ist &bdquo;schlauer&rdquo; als der direkte Konstruktor von `take_view`.
@@ -293,55 +297,19 @@ da es lesbarer ist, sich verketten lässt und unter der Haube oft effizientere Ty
 
 
 
-
 ---
 
 ## Pipelines von Ranges und Views <a name="link"></a>
 
-
-WEITER :Komposition von Ranges und Views
-
-
----
-
-## *Views* (Ansichten) <a name="link5"></a>
-
-*Syntax*:
-
-```cpp
-std::ranges::operation_view { range, arguments... }
-```
-
-
-*Beispiel*:
-
-```cpp
-01: std::vector<int> numbers = { 1, 2, 3, 4, 5, 6 };
-02: 
-03: auto view = std::ranges::take_view{ numbers, 3 };
-04: 
-05: std::ranges::for_each(
-06:     view,
-07:     [] (auto n) { std::print("{} ", n); }
-08: );
-```
-
-*Ausgabe*:
-
-```
-1 2 3
-```
-
-Normalerweise werden Ansichten nicht mit ihren Konstruktoren,
-sondern durch *Range Adaptoren* (Bereichsadaptoren) erstellt.
-
----
-
-## *Function Composition, Pipelines* (Komposition von Funktionen) <a name="link6"></a>
-
   * Da es sich bei einer *View* (Ansicht) um einen *Range* (Bereich) handelt,
   kann man eine Ansicht als Argument für eine andere Ansicht verwenden,
   um eine Verkettung zu ermöglichen:
+
+
+WEITER :Komposition von Ranges und Views
+WEITER :Siehe hierzu den Quellcode
+WEITER :Siehe auch gleich die Beispiel hier...
+
 
 *Beispiel*:
 

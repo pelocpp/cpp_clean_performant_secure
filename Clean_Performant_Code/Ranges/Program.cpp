@@ -6,7 +6,13 @@ namespace Ranges_Demo
 {
     extern void comparison_iterators_vs_ranges();
     extern void ranges_example_concepts();
+
     extern void ranges_views_and_range_adaptors();
+    extern void ranges_views_and_range_adaptors_two_similar_notations();
+    extern void ranges_views_and_pipelines_conceptual_example();
+    extern void ranges_views_and_pipelines_real_world_example();
+
+
     extern void ranges_views();
     extern void ranges_range_adaptors_objects();
     extern void ranges_range_adaptors();
@@ -34,8 +40,16 @@ int main()
 
     //comparison_iterators_vs_ranges();
     //ranges_example_concepts();
-    ranges_views_and_range_adaptors();
-    ranges_views();
+    //ranges_views_and_range_adaptors();
+    //ranges_views();
+    // 
+    
+    //ranges_views_and_range_adaptors();
+    ranges_views_and_range_adaptors_two_similar_notations();
+    //ranges_views_and_pipelines_conceptual_example();
+   // ranges_views_and_pipelines_real_world_example();
+    
+    
     //ranges_range_adaptors_objects();
     //ranges_range_adaptors();
     //ranges_range_adaptors_classic();

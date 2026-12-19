@@ -78,29 +78,7 @@ namespace Ranges_Demo {
     // =======================================================================
     // Views and range adaptors
 
-    //for (const auto& elem : std::views::take(coll, 5)) {
-    //    ...
-    //}
-
-
     void ranges_views_and_range_adaptors()
-    {
-        std::vector<int> numbers = { 1, 2, 3, 4, 5, 6 };
-
-        // a) short notation
-        for (auto n : std::views::take(numbers, 3)) {
-            std::print("{} ", n);
-        }
-        std::println();
-
-        // a) another short notation
-        for (auto n : std::ranges::take_view{ numbers, 3 }) {
-            std::print("{} ", n);
-        }
-        std::println();
-    }
-
-    void ranges_views_and_range_adaptors_legacy()
     {
         std::vector<int> numbers = { 1, 2, 3, 4, 5, 6 };
 
@@ -126,10 +104,28 @@ namespace Ranges_Demo {
         std::println();
     }
 
-    // =======================================================================
-    // Views
+    void ranges_views_and_range_adaptors_two_similar_notations()
+    {
+        std::vector<int> numbers = { 1, 2, 3, 4, 5, 6 };
 
-    void ranges_views()
+        // Range Adaptor Closure Object
+        for (auto n : std::views::take(numbers, 3)) {
+            std::print("{} ", n);
+        }
+        std::println();
+
+        // creating 'std::ranges::take_view' explicitely
+        for (auto n : std::ranges::take_view{ numbers, 3 }) {
+            std::print("{} ", n);
+        }
+        std::println();
+    }
+
+
+    // =======================================================================
+    //  Pipelines of ranges and views
+
+    void ranges_views_and_pipelines_conceptual_example()
     {
         std::vector<int> numbers = { 1, 2, 3, 4, 5, 6 };
 
@@ -137,24 +133,81 @@ namespace Ranges_Demo {
         for (auto n : numbers | std::views::take(3)) {
             std::print("{} ", n);
         }
-        std::println();
     }
+
+    void ranges_views_and_pipelines_real_world_example()
+    {
+        std::vector<int> numbers = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 };
+
+        // calculate a view with the first three squared values
+        // of the elements in numbers that are multiples of 3 in reversed order
+
+        // because a view is a range, we can use a view as an argument of another view
+        auto view =
+            std::views::reverse(
+                std::views::take(
+                    std::views::transform(
+                        std::views::filter(numbers, [](auto n) { return n % 3 == 0; }),
+                        [](auto n) { return n * n; }
+                    ),
+                    3
+                )
+            );
+
+        for (auto n : view) {
+            std::print("{} ", n);
+        }
+        std::println();
+
+        // by using the operator |, we can create pipelines of views
+        auto result = numbers
+            | std::views::filter([](auto n) { return n % 3 == 0; })
+            | std::views::transform([](auto n) { return n * n; })
+            | std::views::take(3)
+            | std::views::reverse;
+
+        for (auto n : result) {
+            std::print("{} ", n);
+        }
+
+        // 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15
+        // 3, 6, 9, 12, 15
+        // 9, 36, 81, 144, 225
+        // 9, 36, 81
+        // 81, 36, 9
+    }
+
+    void ranges_views_and_pipelines_another_real_world_example()
+    {
+        std::map<std::string, int> composers{
+            { "Bach", 1685 },
+            { "Mozart", 1756 },
+            { "Beethoven", 1770 },
+            { "Tchaikovsky", 1840 },
+            { "Chopin", 1810 },
+            { "Vivaldi ", 1678 },
+        };
+
+
+    }
+
+
 
     // =======================================================================
     // Range Adaptors
 
-    void ranges_range_adaptors_objects()
-    {
-        std::vector<int> numbers = { 1, 2, 3, 4, 5, 6 };  // container
+    //void ranges_range_adaptors_objects()
+    //{
+    //    std::vector<int> numbers = { 1, 2, 3, 4, 5, 6 };  // container
 
-        auto adaptor = std::views::take(3);               // adapter-object (no data yet):
+    //    auto adaptor = std::views::take(3);               // adapter-object (no data yet):
 
-        auto view = numbers | adaptor;                    // view object
-            
-        for (auto n : view) {
-            std::print("{} ", n);
-        }
-    }
+    //    auto view = numbers | adaptor;                    // view object
+    //        
+    //    for (auto n : view) {
+    //        std::print("{} ", n);
+    //    }
+    //}
 
     void ranges_range_adaptors()
     {
@@ -201,54 +254,6 @@ namespace Ranges_Demo {
     // =======================================================================
     // Function Composition, Pipelines
 
-    static void ranges_composition_of_views_01()
-    {
-        std::vector<int> numbers = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 };
-
-        auto result{
-            std::views::reverse(
-                std::views::take(
-                    std::views::transform(
-                        std::views::filter(numbers, [](auto n) { return n % 2 == 0; }),
-                        [](auto n) { return n * n; }
-                    ),
-                    4
-                )
-            )
-        };
-
-        std::ranges::for_each(
-            result,
-            [](auto n) { std::print("{} ", n); }
-        );
-    }
-
-    // 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
-    // 2, 4, 6, 8, 10
-    // 4, 16, 36, 64, 100
-    // 4, 16, 36, 64
-    // 64, 36, 16, 4
-
-    static void ranges_composition_of_views_02()
-    {
-        std::vector<int> numbers = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 };
-
-        auto result = numbers
-            | std::views::filter([](auto n) { return n % 2 == 0; })
-            | std::views::transform([](auto n) { return n * n; })
-            | std::views::take(4)
-            | std::views::reverse;
-
-        for (auto n : result) {
-            std::print("{} ", n);
-        }
-    }
-
-    void ranges_composition_of_views()
-    {
-        ranges_composition_of_views_01();
-        ranges_composition_of_views_02();
-    }
 
     // =======================================================================
     // Lazy Evaluation
@@ -985,3 +990,4 @@ namespace Ranges_Demo {
 // ===========================================================================
 // End-of-File
 // ===========================================================================
+
