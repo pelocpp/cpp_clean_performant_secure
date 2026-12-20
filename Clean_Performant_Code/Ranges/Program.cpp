@@ -11,6 +11,7 @@ namespace Ranges_Demo
     extern void ranges_views_and_range_adaptors_two_similar_notations();
     extern void ranges_views_and_pipelines_conceptual_example();
     extern void ranges_views_and_pipelines_real_world_example();
+    extern void ranges_views_and_pipelines_another_real_world_example();
 
 
     extern void ranges_views();
@@ -18,6 +19,7 @@ namespace Ranges_Demo
     extern void ranges_range_adaptors();
     extern void ranges_range_adaptors_classic();
     extern void ranges_composition_of_views();
+    extern void ranges_writing_view();
     extern void ranges_lazy_evaluation();
     extern void ranges_eager_evaluation();
     extern void ranges_bounded_vs_unbounded_range();
@@ -42,18 +44,18 @@ int main()
     //ranges_example_concepts();
     //ranges_views_and_range_adaptors();
     //ranges_views();
-    // 
     
     //ranges_views_and_range_adaptors();
-    ranges_views_and_range_adaptors_two_similar_notations();
+   // ranges_views_and_range_adaptors_two_similar_notations();
     //ranges_views_and_pipelines_conceptual_example();
-   // ranges_views_and_pipelines_real_world_example();
-    
+  // ranges_views_and_pipelines_real_world_example();
+  //  ranges_views_and_pipelines_another_real_world_example();
     
     //ranges_range_adaptors_objects();
     //ranges_range_adaptors();
     //ranges_range_adaptors_classic();
     //ranges_composition_of_views();
+    ranges_writing_view ();
     //ranges_lazy_evaluation();
     //ranges_eager_evaluation();
     //ranges_bounded_vs_unbounded_range();

@@ -161,7 +161,7 @@ Dieses Mal finden wir die Zeilennummer 20 und die korrekte Zuordnung zur Quellda
 
 ## Range Adaptoren und *Views* (Ansichten) <a name="link"></a>
 
-Um mit Bereichen (*Ranges*) zu arbeiten, führt die Ranges Bibliothek das Konzept der &bdquo;Views&rdquo; ein.
+Um mit Bereichen (*Ranges*) zu arbeiten, führt die Ranges Bibliothek das Konzept der &bdquo;Views&rdquo; (Ansichten) ein.
 Views sind so genannte *Lightweight Ranges* (*leichtgewichtige Bereiche*),
 die sich kostengünstig erstellen sowie kopieren oder verschieben lassen.
 
@@ -190,10 +190,10 @@ So lässt sich beispielsweise eine View nutzen, um lediglich über die ersten drei
 1 2 3
 ```
 
-`std::views::take()` ist ein Range-Adaptor, der eine View erstellt, die auf dem übergebenen Range `numbers` operiert.
+Bereichsadaptoren sind Hilfsobjekte (Funktionsobjekte), die Views erstellen.
+Im letzten Beispiel ist `std::views::take` ein Bereichsadaptor, der eine View erstellt, die auf dem übergebenen Range `numbers` operiert.
 
-In diesem Fall erzeugt `take()` eine View auf die ersten 3 Elemente eines übergebenen Bereichs
-(sofern solche vorhanden sind). Mit
+`take()` erzeugt in diesem Fall eine View auf die ersten 3 Elemente eines übergebenen Bereichs. Mit
 
 ```
 std::views::take(numbers, 3)
@@ -202,7 +202,8 @@ std::views::take(numbers, 3)
 erhalten wir also eine View auf `numbers`, die mit dem dritten Element endet
 (oder mit dem letzten Element, falls weniger als drei Elemente vorhanden sind).
 
-Im Namensraum `std::views` werden verschiedene Range-Adaptoren und -Fabriken zur Erstellung von &bdquo;Views&rdquo; bereitgestellt.
+Im Namensraum `std::views` werden verschiedene Range-Adaptoren und -Fabriken zur Erstellung von &bdquo;Views&rdquo; bereitgestellt,
+wie beispielsweise `std::views::filter` , `std::views::transform` und `std::views::take`.
 
 Die so erzeugten Views bieten die übliche Schnittstelle für Bereiche:
 Mit `begin()`, `end()` und dem Operator `++` kann man über die Elemente iterieren,
@@ -259,7 +260,11 @@ Wir machen die Beobachtung, dass Views normalerweise nicht mit ihren Konstruktor
 sondern durch *Range Adaptoren* (Bereichsadaptoren) erstellt werden. 
 Hierfür sprechen einige Gründe.
 
-#### Optimierungen
+#### Optimierungen durch Range Adaptoren
+
+In der Regel sollte man die vorhandenen Bereichsadaptoren verwenden, um Views zu erstellen und zu initialisieren.
+Sie sind einfacher zu handhaben sind, agieren oft &bdquo;intelligenter&rdquo; und bieten unter Umständen Optimierungen.
+So könnte beispielsweise `take()` lediglich einen `std::string_view` zurückgeben, falls es sich bei dem übergebenen Bereich bereits um einen `std::string_view` handelt.
 
 `std::views::take` ist &bdquo;schlauer&rdquo; als der direkte Konstruktor von `take_view`.
 Wenn man `std::views::take` auf bestimmte Typen anwendet,
@@ -295,104 +300,15 @@ da es lesbarer ist, sich verketten lässt und unter der Haube oft effizientere Ty
 
 *Tabelle* 1: Vergleich von `std::views::take(r, n)` und `std::ranges::take_view{r, n}` im Überblick.
 
-
-
 ---
 
-## Pipelines von Ranges und Views <a name="link"></a>
+## Pipelines von Bereichen und Ansichten <a name="link"></a>
 
-  * Da es sich bei einer *View* (Ansicht) um einen *Range* (Bereich) handelt,
-  kann man eine Ansicht als Argument für eine andere Ansicht verwenden,
-  um eine Verkettung zu ermöglichen:
+Da es sich bei einer Ansicht um einen Bereich handelt,
+kann man eine Ansicht als Argument für eine andere Ansicht verwenden,
+um eine Verkettung zu ermöglichen.
 
-
-WEITER :Komposition von Ranges und Views
-WEITER :Siehe hierzu den Quellcode
-WEITER :Siehe auch gleich die Beispiel hier...
-
-
-*Beispiel*:
-
-```cpp
-01: std::vector<int> numbers = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 };
-02: 
-03: auto result {
-04:     std::views::reverse(
-05:         std::views::take(
-06:             std::views::transform(
-07:                 std::views::filter(numbers, [](auto n) { return n % 2 == 0; }),
-08:                 [](auto n) { return n * n; }
-09:             ),
-10:             4
-11:         )
-12:     ) 
-13: };
-14: 
-15: std::ranges::for_each(
-16:     result,
-17:     [](auto n) { std::print("{} ", n); }
-18: );
-```
-
-*Ausgabe*:
-
-```
-64 36 16 4
-```
-
-  * Übermäßige Verschachtelung kann zu Lesbarkeits- und Wartungsproblemen führen.
-
-  * Es gibt eine weitere Möglichkeit, Bereiche und Ansichten zu kombinieren,
-  indem Sie den Pipe-Operator `|` verwenden:
-
-*Beispiel*:
-
-```cpp
-01: std::vector<int> numbers = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 };
-02: 
-03: auto result = numbers 
-04:     | std::views::filter([](auto n) { return n % 2 == 0; })
-05:     | std::views::transform([](auto n) { return n * n; })
-06:     | std::views::take(4)
-07:     | std::views::reverse;
-08: 
-09: for (auto n : result) {
-10:     std::print("{} ", n);
-11: }
-```
-
-
-*Ausgabe*:
-
-```
-64 36 16 4
-```
-
----
-
-## *Range Adaptors* (Bereichsadaptoren) <a name="link7"></a>
-
-  * Bereichsadaptoren sind Hilfsfunktionen, die Views erstellen,
-  wie beispielsweise `views::filter` , `views::transform` 
-  und `views::take`.
-
-  * Es ist vorzuziehen, Adaptoren zum Erstellen von Ansichten zu verwenden, da sie Optimierungen ermöglichen:
-
-```cpp
-range | std::ranges::views::operation(arguments...)
-```
-
-  oder auch kürzer
-
-```cpp
-range | std::views::operation(arguments...)
-```
-
-
-  * Bereichsadaptoren können zusammengesetzt werden (*Composition*),
-  um komplexe *Data Processing Pipelines* (Datenverarbeitungspipelines) effizient aufzubauen.
-
-Das letzte Beispiel
+Das Beispiel
 
 ```cpp
 01: std::vector<int> numbers = { 1, 2, 3, 4, 5, 6 };
@@ -441,6 +357,55 @@ Ein weiteres Beispiel:
 
 ```
 4 8 12
+```
+
+Und ein etwas komplexeres Beispiel:
+
+```cpp
+01: std::vector<int> numbers = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 };
+02: 
+03: auto view =
+04:     std::views::reverse(
+05:         std::views::take(
+06:             std::views::transform(
+07:                 std::views::filter(numbers, [](auto n) { return n % 3 == 0; }),
+08:                 [](auto n) { return n * n; }
+09:             ),
+10:             3
+11:         )
+12:     );
+13: 
+14: for (auto n : view) {
+15:     std::print("{} ", n);
+16: }
+```
+
+*Ausgabe*:
+
+```
+81 36 9
+```
+
+Syntaktisch gesehen ist das letzte Beispiel nicht nachahmentswert.
+Die übermäßige Verschachtelung führt zu Lesbarkeits- und Wartungsproblemen.
+
+Aus diesem Grung gibt es eine weitere Möglichkeit, Bereiche und Ansichten zu kombinieren,
+indem man den Pipe-Operator `|` verwendet:
+
+*Beispiel*:
+
+```cpp
+01: std::vector<int> numbers = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 };
+02: 
+03: auto view = numbers
+04:     | std::views::filter([](auto n) { return n % 3 == 0; })
+05:     | std::views::transform([](auto n) { return n * n; })
+06:     | std::views::take(3)
+07:     | std::views::reverse;
+08: 
+09: for (auto n : view) {
+10:     std::print("{} ", n);
+11: }
 ```
 
 ---
@@ -500,7 +465,6 @@ Ein weiteres Beispiel:
 1 4 9 16 25 36 49 64 81
 ```
 
-  
 ---
 
 ## Begrenzte vs. unbegrenzte (unendliche) Ranges <a name="link10"></a>

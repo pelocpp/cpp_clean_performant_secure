@@ -14,6 +14,7 @@
 #include <print>
 #include <ranges>
 #include <string>
+#include <string_view>
 #include <unordered_map>
 #include <variant>
 #include <vector>
@@ -124,6 +125,18 @@ namespace Ranges_Demo {
 
     // =======================================================================
     //  Pipelines of ranges and views
+    // Function Composition, Pipelines
+
+    void ranges_views_and_pipelines_conceptual_example_classic_style()
+    {
+        std::vector<int> numbers = { 1, 2, 3, 4, 5, 6 };
+    
+        auto view = std::ranges::take_view{ numbers, 3 };
+    
+        for (auto n : view) {
+            std::print("{} ", n);
+        }
+    }
 
     void ranges_views_and_pipelines_conceptual_example()
     {
@@ -143,7 +156,7 @@ namespace Ranges_Demo {
         // of the elements in numbers that are multiples of 3 in reversed order
 
         // because a view is a range, we can use a view as an argument of another view
-        auto view =
+        auto view1 =
             std::views::reverse(
                 std::views::take(
                     std::views::transform(
@@ -154,19 +167,19 @@ namespace Ranges_Demo {
                 )
             );
 
-        for (auto n : view) {
+        for (auto n : view1) {
             std::print("{} ", n);
         }
         std::println();
 
         // by using the operator |, we can create pipelines of views
-        auto result = numbers
+        auto view2 = numbers
             | std::views::filter([](auto n) { return n % 3 == 0; })
             | std::views::transform([](auto n) { return n * n; })
             | std::views::take(3)
             | std::views::reverse;
 
-        for (auto n : result) {
+        for (auto n : view2) {
             std::print("{} ", n);
         }
 
@@ -188,26 +201,20 @@ namespace Ranges_Demo {
             { "Vivaldi ", 1678 },
         };
 
-
+        for (const auto& elem : composers
+            | std::views::filter([](const auto& y) { return y.second >= 1700; }) // since 1700
+            | std::views::take(3)      // first three
+            | std::views::keys         // keys/names only
+            ) 
+        {   
+            std::println("- {} ", elem);
+        }
     }
 
 
 
     // =======================================================================
     // Range Adaptors
-
-    //void ranges_range_adaptors_objects()
-    //{
-    //    std::vector<int> numbers = { 1, 2, 3, 4, 5, 6 };  // container
-
-    //    auto adaptor = std::views::take(3);               // adapter-object (no data yet):
-
-    //    auto view = numbers | adaptor;                    // view object
-    //        
-    //    for (auto n : view) {
-    //        std::print("{} ", n);
-    //    }
-    //}
 
     void ranges_range_adaptors()
     {
@@ -252,8 +259,64 @@ namespace Ranges_Demo {
     }
 
     // =======================================================================
-    // Function Composition, Pipelines
+    // Views for Writing
 
+    void ranges_writing_view_01 ()
+    {
+        std::vector<int> numbers = { 1, 2, 3, 4, 5, 6 };
+
+        auto view = numbers
+            | std::views::transform([](auto& n) { n *= 2; return n; });
+
+        // simple traversal to trigger execution of the view
+        std::ranges::for_each(
+            view,
+            [](auto) {}     // second parameter needed - no-op Lambda
+        );
+
+        for (auto n : numbers) {
+            std::print("{} ", n);
+        }
+    }
+
+    void ranges_writing_view_02()
+    {
+        std::vector<int> numbers = { 1, 2, 3, 4, 5, 6 };
+
+        // better implementation - but no view used
+        std::ranges::for_each(
+            numbers,
+            [](auto& n) { n *= 2; return n; }
+        );
+
+        for (auto n : numbers) {
+            std::print("{} ", n);
+        }
+    }
+
+    void ranges_writing_view_03()
+    {
+        std::vector<int> numbers = { 1, 2, 3, 4, 5, 6 };
+
+        auto view = numbers
+            | std::views::transform([](auto n) { return n * 2; });
+
+        std::ranges::copy(
+            view,
+            numbers.begin()        // overwrites numbers directly
+        );
+
+        for (auto n : numbers) {
+            std::print("{} ", n);
+        }
+    }
+
+    void ranges_writing_view()
+    {
+        ranges_writing_view_01();
+        ranges_writing_view_02();
+        ranges_writing_view_03();
+    }
 
     // =======================================================================
     // Lazy Evaluation
@@ -377,7 +440,8 @@ namespace Ranges_Demo {
         std::ranges::sort(
             numbers,
             [](auto lhs, auto rhs) {
-                return std::abs(lhs) < std::abs(rhs); }
+                return std::abs(lhs) < std::abs(rhs);
+            }
         );
 
         for (auto elem : numbers) {
