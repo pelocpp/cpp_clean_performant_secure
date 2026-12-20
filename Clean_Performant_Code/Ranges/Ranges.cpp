@@ -321,14 +321,48 @@ namespace Ranges_Demo {
     // =======================================================================
     // Lazy Evaluation
 
-    void ranges_lazy_evaluation()
+    void ranges_lazy_evaluation_01()
     {
-        auto lazySquares =
-            std::views::iota(1, 10) | std::views::transform([](auto i) { return i * i; });
+        auto lazySquares = std::views::iota(1, 10)
+            | std::views::transform([](auto i) { return i * i; });
 
         for (auto n : lazySquares) {
             std::print("{} ", n); // squares are calculated here
         }
+    }
+
+    // predicate returns true if num is prime
+    static bool isPrime(int num)
+    {
+        if (num < 2) return false;
+        if (num == 2) return true;
+        if (num % 2 == 0) return false;
+
+        for (int i = 3; i <= num / i; i += 2) {
+            if (num % i == 0) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    void ranges_lazy_evaluation_02()
+    {
+        // filter the numbers to keep only prime numbers and take the first 20
+        auto primeView = std::views::iota(1'000'001)
+            | std::views::filter(isPrime)
+            | std::views::take(5);
+
+        for (auto prime : primeView) {
+            std::print("{} ", prime);
+        }
+    }
+
+    void ranges_lazy_evaluation()
+    {
+        ranges_lazy_evaluation_01();
+        ranges_lazy_evaluation_02();
     }
 
     // =======================================================================
@@ -392,41 +426,6 @@ namespace Ranges_Demo {
         //for (int n : std::views::iota(0)) {
         //    std::print("{} ", n);
         //}
-    }
-
-    // =======================================================================
-    // Lazy Evaluation, Prime Numbers Example
-
-    // predicate returns true if num is prime
-    static bool isPrime(int num)
-    {
-        if (num < 2) return false;
-        if (num == 2) return true;
-        if (num % 2 == 0) return false;
-
-        for (int i = 3; i * i <= num; i += 2) {
-            if (num % i == 0) {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    void ranges_lazy_primes()
-    {
-        // generate an infinite range starting from 2
-        auto numbers = std::ranges::iota_view{ 2 };
-
-        // filter the numbers to keep only prime numbers and take the first 20
-        auto primeNumbers = numbers
-            | std::views::filter(isPrime)
-            | std::views::take(20);
-
-        // print the first 20 prime numbers
-        for (auto prime : primeNumbers) {
-            std::print("{} ", prime);
-        }
     }
 
     // =======================================================================
