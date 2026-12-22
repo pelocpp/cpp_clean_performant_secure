@@ -55,7 +55,7 @@ also für *Clean Code*.
   * Ein *Range* (*Bereich*) ist ein Konzept, das die Anforderungen an einen Typ definiert,
   der eine Iteration über seine Elemente zulässt.
 
-  * Ein gültiger Bereich sollte zwei Methoden bereitstellen: `begin()` und `end()`.
+  * Ein gültiger Bereich stellt zwei Methoden bereit: `begin()` und `end()`.
 
   * Im Gegensatz zur Definition des Iteratoren-Konzepts in C++ müssen die Rückgabetypen
   dieser beiden Methoden nicht identisch sein, dazu aber später mehr.
@@ -70,6 +70,20 @@ also für *Clean Code*.
 ```
 
   * Die Datentypen der `std::ranges`-Bibliothek liegen im Namensraum `std::ranges`.
+
+
+Ein &bdquo;*Range*&rdquo; (Bereich) ist alles, wovon man einen Anfang und ein Ende erhalten kann &ndash; also alles,
+worüber man iterieren kann. Im Standard ist dies im Wesentlichen ein &bdquo;Concept&rdquo;:
+
+```cpp
+template<class T>
+concept range = requires(T& t) {
+    std::ranges::begin(t);  // iterator to the first element
+    std::ranges::end(t);    // end marker ("sentinel")
+};
+```
+
+
 
 
 TBD: Liste aller Ranges in C++
