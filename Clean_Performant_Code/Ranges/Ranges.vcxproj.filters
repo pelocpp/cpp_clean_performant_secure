@@ -18,7 +18,16 @@
     <ClCompile Include="Program.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Ranges.cpp">
+    <ClCompile Include="Ranges_01_Overview.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Ranges_03_Examples_Conceptual.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Ranges_04_Examples_Real_World.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Ranges_02_Views_in_Detail.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
@@ -26,5 +35,22 @@
     <None Include="Readme_Ranges.md">
       <Filter>Resource Files</Filter>
     </None>
+    <None Include="Readme_02_View_in_Detail.md">
+      <Filter>Resource Files</Filter>
+    </None>
+    <None Include="Readme_03_Examples_Conceptual.md">
+      <Filter>Resource Files</Filter>
+    </None>
+    <None Include="Readme_04_Examples_Real_World.md">
+      <Filter>Resource Files</Filter>
+    </None>
+    <None Include="Readme_01_Overview.md">
+      <Filter>Resource Files</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="Toth_Ranges.png">
+      <Filter>Resource Files</Filter>
+    </Image>
   </ItemGroup>
 </Project>

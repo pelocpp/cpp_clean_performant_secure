@@ -1,5 +1,5 @@
 // ===========================================================================
-// Ranges.cpp
+// Ranges_Overview.cpp
 // ===========================================================================
 
 #include "..\\LoggerUtility\\ScopedTimer.h"
@@ -19,7 +19,7 @@
 #include <variant>
 #include <vector>
 
-namespace Ranges_Demo {
+namespace Ranges_Overview {
 
     // =======================================================================
     // Comparison Ranges vs. Traditional Iterators
@@ -210,8 +210,6 @@ namespace Ranges_Demo {
             std::println("- {} ", elem);
         }
     }
-
-
 
     // =======================================================================
     // Range Adaptors
@@ -483,7 +481,7 @@ namespace Ranges_Demo {
     }
 }
 
-namespace Ranges_Demo
+namespace Ranges_Overview
 {
     struct Person
     {
@@ -495,19 +493,19 @@ namespace Ranges_Demo
 namespace std
 {
     template <>
-    struct formatter<Ranges_Demo::Person>
+    struct formatter<Ranges_Overview::Person>
     {
         constexpr auto parse(std::format_parse_context& ctx) {
             return ctx.begin();
         }
 
-        auto format(const Ranges_Demo::Person& person, std::format_context& ctx) const {
+        auto format(const Ranges_Overview::Person& person, std::format_context& ctx) const {
             return std::format_to(ctx.out(), "Name: {}, Age: {}", person.m_name, person.m_age);
         }
     };
 }
 
-namespace Ranges_Demo {
+namespace Ranges_Overview {
 
     // =======================================================================
     // Projections - Part II
@@ -1048,6 +1046,44 @@ namespace Ranges_Demo {
             report("hand-written ", checksum);
         }
     }
+}
+
+int main_overview()
+{
+    using namespace Ranges_Overview;
+
+   // comparison_iterators_vs_ranges();
+   // ranges_example_concepts();
+   // ranges_views_and_range_adaptors();
+   // ranges_views();
+
+   // ranges_views_and_range_adaptors();
+   // ranges_views_and_range_adaptors_two_similar_notations();
+   // ranges_views_and_pipelines_conceptual_example();
+   // ranges_views_and_pipelines_real_world_example();
+   // ranges_views_and_pipelines_another_real_world_example();
+
+   // ranges_range_adaptors_objects();
+   // ranges_range_adaptors();
+   // ranges_range_adaptors_classic();
+   // ranges_composition_of_views();
+   // ranges_writing_view ();
+   // ranges_lazy_evaluation();
+   // ranges_eager_evaluation();
+   // ranges_bounded_vs_unbounded_range();
+   // ranges_lazy_primes();
+   // ranges_projections();
+   // ranges_sentinels();
+   // ranges_dangling_iterators();
+   // ranges_keys_view_and_values_view();
+   // ranges_common_view();
+   // ranges_all_of_any_of_none_of();
+   // ranges_example_variant();
+   // ranges_example_unordered_map();
+   // ranges_example_trim_alpha_tolower();
+   // ranges_example_measuring_runtimes();
+
+    return 0;
 }
 
 // ===========================================================================
