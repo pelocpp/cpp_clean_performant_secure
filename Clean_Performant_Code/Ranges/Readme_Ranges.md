@@ -12,8 +12,6 @@
 
 ---
 
-## [Einleitung](Readme_00_Motivation.md)
-
 ## [Die Bibliothek `std::ranges` im Überblick](Readme_01_Overview.md)
 
 ## [Ansichten im Detail: Erläuterungen und Beispiele](Readme_02_View_in_Detail.md)

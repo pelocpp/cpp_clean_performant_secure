@@ -56,7 +56,7 @@ namespace Ranges_Overview {
 
     static void stl_example_without_use_of_concepts()
     {
-        //std::list<int> numbers{ 5, 6, 1, 3, 7 };
+        std::list<int> numbers{ 5, 6, 1, 3, 7 };
 
         //std::sort(
         //    numbers.begin(),
@@ -66,7 +66,7 @@ namespace Ranges_Overview {
 
     static void ranges_example_with_use_of_concepts()
     {
-        //std::list<int> numbers{ 5, 6, 1, 3, 7 };
+        std::list<int> numbers{ 5, 6, 1, 3, 7 };
         //std::ranges::sort(numbers);
     }
 
@@ -84,13 +84,13 @@ namespace Ranges_Overview {
         std::vector<int> numbers = { 1, 2, 3, 4, 5, 6 };
 
         // a) short notation
-        for (auto n : std::views::take(numbers, 3)) {
+        for (auto n : std::views::take(numbers, 3)) {      // Range Adaptor Closure Object 
             std::print("{} ", n);
         }
         std::println();
 
         // b) longer notation
-        auto view = std::ranges::take_view{ numbers, 3 };  // a std::ranges::take_view object
+        auto view = std::ranges::take_view{ numbers, 3 };  // Class std::ranges::take_view: constructor call
 
         for (auto n : view) {
             std::print("{} ", n);
@@ -121,7 +121,6 @@ namespace Ranges_Overview {
         }
         std::println();
     }
-
 
     // =======================================================================
     //  Pipelines of ranges and views

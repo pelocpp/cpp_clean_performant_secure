@@ -52,28 +52,8 @@ also für *Clean Code*.
 
 ## Was ist ein *Range* <a name="link2"></a>
 
-  * Ein *Range* (*Bereich*) ist ein Konzept, das die Anforderungen an einen Typ definiert,
-  der eine Iteration über seine Elemente zulässt.
-
-  * Ein gültiger Bereich stellt zwei Methoden bereit: `begin()` und `end()`.
-
-  * Im Gegensatz zur Definition des Iteratoren-Konzepts in C++ müssen die Rückgabetypen
-  dieser beiden Methoden nicht identisch sein, dazu aber später mehr.
-
-  * *Beispiele*:<br />
-  `std::array`, `std::vector`, `std::string_view`, `std::span`, Array im C-Stil usw.
-
-  * Voraussetzungen zum Gebrauch der Bibliothek:
- 
-```cpp
-#include <ranges>
-```
-
-  * Die Datentypen der `std::ranges`-Bibliothek liegen im Namensraum `std::ranges`.
-
-
-Ein &bdquo;*Range*&rdquo; (Bereich) ist alles, wovon man einen Anfang und ein Ende erhalten kann &ndash; also alles,
-worüber man iterieren kann. Im Standard ist dies im Wesentlichen ein &bdquo;Concept&rdquo;:
+Ein *Range* (*Bereich*) ist ein Konzept, das die Anforderungen an einen Typ definiert,
+der eine Iteration über seine Elemente zulässt:
 
 ```cpp
 template<class T>
@@ -83,19 +63,36 @@ concept range = requires(T& t) {
 };
 ```
 
+  * Ein gültiger Bereich stellt zwei Methoden bereit: `begin()` und `end()`.
 
+  * Im Gegensatz zur Definition des Iteratoren-Konzepts in C++ müssen die Rückgabetypen
+  dieser beiden Methoden nicht identisch sein, dazu aber später mehr.
 
+*Beispiele*:<br />
+`std::array`, `std::vector`, `std::string_view`, `std::span`, Array im C-Stil usw.
 
-TBD: Liste aller Ranges in C++
+Jeder STL-Container ist ein Bereich, aber nicht jeder Bereich ist ein STL-Container.
+Ein Container besitzt seine Elemente und speichert sie.
+Ein Bereich verspricht lediglich, dass man sie durchlaufen kann.
 
+Die interessante neue Art von &bdquo;Range&rdquo; (Bereich) ist die &bdquo;View&rdquo; (Ansicht):
+eine leichtgewichtige &bdquo;Range&rdquo;, die üblicherweise lediglich auf Elemente verweist oder diese generiert
+und ihre Arbeit &bdquo;lazy&rdquo; (verzögert) verrichtet, dazu später wiederum mehr.
+
+Voraussetzungen zum Gebrauch der Bibliothek:
+ 
+```cpp
+#include <ranges>
+```
+Die Datentypen der `std::ranges`-Bibliothek liegen im Namensraum `std::ranges`.
 
 ---
 
 ## *Ranges* versus traditionelle Iteratoren im Vergleich <a name="link3"></a>
 
-  * Traditionelle STL-Algorithmen verwenden Iteratorenpaare zur Bezeichnung von Bereichen.
+Traditionelle STL-Algorithmen verwenden Iteratorenpaare zur Bezeichnung von Bereichen.
 
-  * Dies kann fehleranfällig sein und ist darüber hinaus etwas &bdquo;*geschwätzig*&rdquo; (&bdquo;*verbose*&rdquo;).
+Dies kann fehleranfällig sein und ist darüber hinaus etwas &bdquo;*geschwätzig*&rdquo; (&bdquo;*verbose*&rdquo;).
 
 *Beispiel*:
 
@@ -120,16 +117,16 @@ TBD: Liste aller Ranges in C++
 
 ## Ranges und Concepts (Bereiche und Konzepte) <a name="link4"></a>
 
-  * Der Gebrauch von *Range Concepts* trägt dazu bei, bessere und verständlichere Fehlermeldungen zu generieren.
-  Die Fehlermeldungen, die bei klassischem C++ und der STL erscheinen,
-  sind manchmal absolut unverständlich und sie treten vor allem in Dateien in Erscheinung,
-  die korrekt sind. Der Fehler wäre im Regelfall in der Nähe der Template Instanziierungen zu suchen,
-  was für einen C++ Compiler zunächst einmal nicht die Fehlerursache ist.
-  Das **reagierende** Verhalten im Falle von Fehlern tritt an anderen Stellen zu Tage.
+Der Gebrauch von *Range Concepts* trägt dazu bei, bessere und verständlichere Fehlermeldungen zu generieren.
+Die Fehlermeldungen, die bei klassischem C++ und der STL erscheinen,
+sind manchmal absolut unverständlich und sie treten vor allem in Dateien in Erscheinung,
+die korrekt sind. Der Fehler wäre im Regelfall in der Nähe der Template Instanziierungen zu suchen,
+was für einen C++ Compiler zunächst einmal nicht die Fehlerursache ist.
+Das **reagierende** Verhalten im Falle von Fehlern tritt an anderen Stellen zu Tage.
 
-  * Bei Gebrauch von *Range Concepts* haben wir es mit einem **proaktiven** Verhalten zu tun:
-  Es wird die Stelle der Template Instanziierung in Übereinstimmung mit dem Concept analysiert,
-  im Fehlerfall erfolgt die Fehlermeldung an der Stelle des Fehlers.
+Bei Gebrauch von *Range Concepts* haben wir es mit einem **proaktiven** Verhalten zu tun:
+Es wird die Stelle der Template Instanziierung in Übereinstimmung mit dem Concept analysiert,
+im Fehlerfall erfolgt die Fehlermeldung an der Stelle des Fehlers.
 
 *Beispiel*:
 
@@ -193,7 +190,7 @@ So lässt sich beispielsweise eine View nutzen, um lediglich über die ersten dr
 ```cpp
 01: std::vector<int> numbers = { 1, 2, 3, 4, 5, 6 };
 02: 
-03: for (auto elem : std::views::take(numbers, 3)) {
+03: for (auto elem : std::views::take(numbers, 3)) {      // Range Adaptor
 04:     std::print("{} ", elem);
 05: }
 ```
@@ -239,7 +236,7 @@ die auf einem als einzelnes Argument übergebenen Range operieren:
 ```
 
 Beide Formen sind gleichwertig. Die Pipeline-Syntax macht es jedoch komfortabler,
-eine Abfolge von Views auf einem Bereich (Range) zu erstellen,
+eine Abfolge von Views auf einem Bereich zu erstellen,
 hierzu gleich noch mehr.
 
 **Bemerkung**:<br />
@@ -249,11 +246,11 @@ die möglicherweise Verwirrung stiften können:
 ```cpp
 01: std::vector<int> numbers = { 1, 2, 3, 4, 5, 6 };
 02: 
-03: for (auto n : std::views::take(numbers, 3)) {
+03: for (auto n : std::views::take(numbers, 3)) {           // Factory / Range Adaptor
 04:     std::print("{} ", n);
 05: }
 06: 
-07: for (auto n : std::ranges::take_view{ numbers, 3 }) {
+07: for (auto n : std::ranges::take_view{ numbers, 3 }) {   // constructor
 08:     std::print("{} ", n);
 09: }
 ```
@@ -277,16 +274,15 @@ Hierfür sprechen einige Gründe.
 #### Optimierungen durch Range Adaptoren
 
 In der Regel sollte man die vorhandenen Bereichsadaptoren verwenden, um Views zu erstellen und zu initialisieren.
-Sie sind einfacher zu handhaben sind, agieren oft &bdquo;intelligenter&rdquo; und bieten unter Umständen Optimierungen.
-So könnte beispielsweise `take()` lediglich einen `std::string_view` zurückgeben, falls es sich bei dem übergebenen Bereich bereits um einen `std::string_view` handelt.
+Sie sind einfacher zu handhaben, agieren oft &bdquo;intelligenter&rdquo; und bieten unter Umständen Optimierungen.
+So könnte beispielsweise `take()` lediglich einen `std::string_view` zurückgeben,
+falls es sich bei dem übergebenen Bereich bereits um einen `std::string_view` handelt:
 
-`std::views::take` ist &bdquo;schlauer&rdquo; als der direkte Konstruktor von `take_view`.
-Wenn man `std::views::take` auf bestimmte Typen anwendet,
-gibt es kein `take_view` zurück, sondern einen einfacheren, flacheren Typ:
-  * Leeres Range-Objekt<br />`std::views::take(std::views::empty<int>, 3)` gibt einfach wieder `std::views::empty<int>` zurück.
-  * `std::span` oder `std::string_view`<br />Wenn man `std::views::take` auf ein `std::span`-Objekt anwendet, gibt es direkt einen gekürztes `std::span`-Objekt zurück (z. B. via `.subspan(0, n)`),
-	anstatt ihn unnötig in ein `take_view`-Objekt einzupacken.
-  * Verschachtelung<br />`std::views::take(std::views::take(numbers, 5), 3)` wird direkt zu einem einzigen `take_view` mit der Länge 3 vereinfacht, statt zwei Objekte ineinander zu schachteln.
+  * Leeres Range-Objekt:<br />`std::views::take(std::views::empty<int>, 3)` gibt einfach wieder `std::views::empty<int>` zurück.
+  * `std::span` oder `std::string_view`:<br />Wenn man `std::views::take` auf ein `std::span`-Objekt anwendet,
+	gibt es direkt einen gekürztes `std::span`-Objekt zurück (z. B. via `.subspan(0, n)`),
+	anstatt es unnötig in ein `take_view`-Objekt einzupacken.
+  * Verschachtelung:<br />`std::views::take(std::views::take(numbers, 5), 3)` wird direkt zu einem einzigen `take_view` mit der Länge 3 vereinfacht, statt zwei Objekte ineinander zu schachteln.
     Die endgültige Länge ist hier tatsächlich 3 bzw. allgemein das Minimum beider Werte, also `std::min(5, 3)`.
 
 `std::ranges::take_view{ numbers, 3 }` hingegen erzwingt immer die Erstellung einer `take_view`-Instanz &ndash; ohne diese Optimierungen.
@@ -302,15 +298,15 @@ auto result = numbers | std::views::filter(...) | std::views::take(3);
 
 Mit `std::ranges::take_view` ist diese Schreibweise nicht möglich.
 
-Im normalen Code sollte man fast immer `std::views::take` (bzw. die Pipe-Syntax `numbers | std::views::take(3)`) verwenden,
+In normalen Code sollte man fast immer `std::views::take` (bzw. die Pipe-Syntax `numbers | std::views::take(3)`) verwenden,
 da es lesbarer ist, sich verketten lässt und unter der Haube oft effizientere Typen erzeugt.
 
 | Merkmal | `std::views::take(r, n)` | `std::ranges::take_view{r, n}` |
 | :- | :- | :- |
 | Art | Funktionsobjekt (Range Adaptor) | Klassentemplate (View-Typ) |
-| Typ-Optimierung | Ja (gibt oft flachere Typen zurück) | Nein (erzeugt immer `take_view`) |
+| Typ-Optimierung | Ja (gibt oft flachere Typen zurück) | Nein (erzeugt immer ein `take_view`-Objekt) |
 | Pipe-Syntax (`\|`) | Ja (`(range ` `\|` `std::views::take(n))`) | Nein |
-| Empfehlung | Standardwahl im Alltag | Nur nötig, wenn explizit der Typ `take_view` verlangt wird |
+| Empfehlung | Standardnotation im Alltag | Nur nötig, wenn explizit der Typ `take_view` verlangt wird |
 
 *Tabelle* 1: Vergleich von `std::views::take(r, n)` und `std::ranges::take_view{r, n}` im Überblick.
 
@@ -400,10 +396,10 @@ Und ein etwas komplexeres Beispiel:
 81 36 9
 ```
 
-Syntaktisch gesehen ist das letzte Beispiel nicht nachahmentswert.
+Syntaktisch gesehen ist das letzte Beispiel nicht nachahmenswert.
 Die übermäßige Verschachtelung führt zu Lesbarkeits- und Wartungsproblemen.
 
-Aus diesem Grung gibt es eine weitere Möglichkeit, Bereiche und Ansichten zu kombinieren,
+Aus diesem Grund gibt es eine weitere Möglichkeit, Bereiche und Ansichten zu kombinieren,
 indem man den Pipe-Operator `|` verwendet:
 
 *Beispiel*:
