@@ -83,7 +83,7 @@ namespace Cpp20RangesRealworldExamples
     }
 }
 
-void ranges_06_examples()
+void ranges_examples_real_world()
 {
     using namespace Cpp20RangesRealworldExamples;
 

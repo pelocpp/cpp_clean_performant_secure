@@ -93,28 +93,27 @@ public:
     std::size_t getAge() const { return m_age; }
 };
 
-namespace std
+
+// =======================================================================
+// std::println support
+
+template<>
+class std::formatter<Person>
 {
-    // =======================================================================
-    // std::println support
-    template<>
-    class formatter<Person>
-    {
-    private:
-        int m_width; // specified width of the field
+private:
+    int m_width; // specified width of the field
 
-    public:
-        constexpr auto parse(std::format_parse_context& ctx) {
-            return ctx.begin();
-        }
+public:
+    constexpr auto parse(std::format_parse_context& ctx) {
+        return ctx.begin();
+    }
 
-        auto format(const Person& p, std::format_context& ctx) const {
-            return std::format_to(ctx.out(),
-                "{} {} [Age {}]", p.getFirstname(), p.getLastname(), p.getAge()
-            );
-        }
-    };
-}
+    auto format(const Person& p, std::format_context& ctx) const {
+        return std::format_to(ctx.out(),
+            "{} {} [Age {}]", p.getFirstname(), p.getLastname(), p.getAge()
+        );
+    }
+};
 
 // ===========================================================================
 // End-of-File

@@ -819,35 +819,35 @@ void ranges_10_string_view()
 
 // ==========================================================================
 
-void ranges_10()
+void ranges_views()
 {
-    //ranges_10_iota_view();
-    //ranges_10_counted_view();
-    //ranges_10_filter_and_take_view();
-    //ranges_10_join();
-    //ranges_10_single();
-    //ranges_10_empty();
-    //ranges_10_split();
-    //ranges_10_chunk();
-    //ranges_10_slide();
-    //ranges_10_stride();
-    //ranges_10_zip();
-    //ranges_10_adjacent();
-    //ranges_10_adjacent_transform();
-    //ranges_10_cartesian_product();
-    //ranges_10_enumerate();
-    //ranges_10_repeat();
-    //ranges_10_as_rvalue();
-    //ranges_10_as_rvalue();
-    //ranges_10_as_const();
-    //ranges_10_elements_N();
-    //ranges_10_drop();
-    //ranges_10_take_while();
-    //ranges_10_reverse();
-    //ranges_10_common();
-    //ranges_10_all();
-   // ranges_10_subrange();
-    //ranges_10_string_view();
+    ranges_10_iota_view();
+    ranges_10_counted_view();
+    ranges_10_filter_and_take_view();
+    ranges_10_join();
+    ranges_10_single();
+    ranges_10_empty();
+    ranges_10_split();
+    ranges_10_chunk();
+    ranges_10_slide();
+    ranges_10_stride();
+    ranges_10_zip();
+    ranges_10_adjacent();
+    ranges_10_adjacent_transform();
+    ranges_10_cartesian_product();
+    ranges_10_enumerate();
+    ranges_10_repeat();
+    ranges_10_as_rvalue();
+    ranges_10_as_rvalue();
+    ranges_10_as_const();
+    ranges_10_elements_N();
+    ranges_10_drop();
+    ranges_10_take_while();
+    ranges_10_reverse();
+    ranges_10_common();
+    ranges_10_all();
+    ranges_10_subrange();
+    ranges_10_string_view();
 }
 
 // ===========================================================================

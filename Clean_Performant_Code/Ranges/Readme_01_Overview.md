@@ -8,18 +8,17 @@
 
 ## Inhalt
 
-  * [Allgemeines](#link1)
-  * [Was ist ein *Range*](#link2)
-  * [*Ranges* versus traditionelle Iteratoren im Vergleich](#link3)
-  * [Ranges und Concepts (Bereiche und Konzepte)](#link4)
-  * [Range Adaptoren](#)
-  * [*Views* (Ansichten)](#link5)
-  * [*Function Composition, Pipelines* (Komposition von Funktionen)](#link6)
-  * [*Range Adaptors* (Bereichsadaptoren)](#link7)
-  * [*Lazy Evaluation* (*Lazy* Auswertung)](#link8)
-  * [*Eager Evaluation* (*Gierige* Auswertung)](#link9)
+  * [Allgemeines](#link)
+  * [Was ist ein *Range*](#link)
+  * [*Ranges* versus traditionelle Iteratoren im Vergleich](#link)
+  * [Ranges und Concepts (Bereiche und Konzepte)](#link)
+  * [Bereichsadaptoren (*Range Adaptors*) und Ansichten (*Views*)](#link)
+  * [Alternative Syntax für Ansichten](#link)
+  * [Pipelines von Bereichen und Ansichten](#link)
+  * [Ansichten können auf einen Bereich auch schreibend zugreifen](#link)
+  * [*Lazy Evaluation* (*Lazy* Auswertung)](#link)
+  * [*Eager Evaluation* (*Gierige* Auswertung)](#link)
   * [Begrenzte vs. unbegrenzte (unendliche) Ranges](#link10)
-  * [*Lazy* Auswertung: Beispiel für Primzahlen](#link11)
   * [Projektionen (*Projections*)](#link12)
   * [Sentinels](#link13)
   * [*Dangling Iterators* / *Borrowed Iterators* ](#link14)
@@ -170,28 +169,28 @@ Dieses Mal finden wir die Zeilennummer 20 und die korrekte Zuordnung zur Quellda
 
 ---
 
-## Range Adaptoren und *Views* (Ansichten) <a name="link"></a>
+## Bereichsadaptoren (*Range Adaptors*) und Ansichten (*Views*) <a name="link"></a>
 
 Um mit Bereichen (*Ranges*) zu arbeiten, führt die Ranges Bibliothek das Konzept der &bdquo;Views&rdquo; (Ansichten) ein.
-Views sind so genannte *Lightweight Ranges* (*leichtgewichtige Bereiche*),
+&bdquo;Views&rdquo; sind so genannte *Lightweight Ranges* (*leichtgewichtige Bereiche*),
 die sich kostengünstig erstellen sowie kopieren oder verschieben lassen.
 
-  * Views besitzen *non-owning* (nicht besitzende) Referenzen der Daten.
+  * Ansichten besitzen *non-owning* (nicht besitzende) Referenzen der Daten.
 
-  * Views können über die Elemente eines Bereichs iterieren
+  * Ansichten können über die Elemente eines Bereichs iterieren
    und dabei die Daten transformieren oder filtern.
 
-  * Views benötigen eine konstante Zeitkomplexität zum Kopieren, Verschieben oder Zuweisen von Ansichten.
+  * Ansichten benötigen eine konstante Zeitkomplexität zum Kopieren, Verschieben oder Zuweisen von Ansichten.
 
-Views werden üblicherweise dazu verwendet, eine Teilmenge der Elemente eines
+Ansichten werden üblicherweise dazu verwendet, eine Teilmenge der Elemente eines
 zugrunde liegenden Bereichs &ndash; gegebenenfalls nach einer optionalen Transformation &ndash; ad hoc zu verarbeiten.
-So lässt sich beispielsweise eine View nutzen, um lediglich über die ersten drei Elemente eines Bereichs zu iterieren:
+So lässt sich beispielsweise eine Ansicht nutzen, um lediglich über die ersten drei Elemente eines Bereichs zu iterieren:
 
 ```cpp
 01: std::vector<int> numbers = { 1, 2, 3, 4, 5, 6 };
 02: 
-03: for (auto elem : std::views::take(numbers, 3)) {      // Range Adaptor
-04:     std::print("{} ", elem);
+03: for (auto n : std::views::take(numbers, 3)) {      // Range Adaptor
+04:     std::print("{} ", n);
 05: }
 ```
 
@@ -213,6 +212,12 @@ std::views::take(numbers, 3)
 erhalten wir also eine View auf `numbers`, die mit dem dritten Element endet
 (oder mit dem letzten Element, falls weniger als drei Elemente vorhanden sind).
 
+Zusammen mit `std::println` kann man das letzte Beispiel noch kompakter erstellen:
+
+```
+std::println("{}", std::views::take(numbers, 3));
+```
+
 Im Namensraum `std::views` werden verschiedene Range-Adaptoren und -Fabriken zur Erstellung von &bdquo;Views&rdquo; bereitgestellt,
 wie beispielsweise `std::views::filter` , `std::views::transform` und `std::views::take`.
 
@@ -222,7 +227,7 @@ während der Operator `*` den Zugriff auf die jeweiligen Werte ermöglicht.
 
 ---
 
-## Alternative Syntax für Views <a name="link"></a>
+## Alternative Syntax für Ansichten <a name="link"></a>
 
 Es gibt eine alternative Syntax für den Aufruf von Range-Adaptoren,
 die auf einem als einzelnes Argument übergebenen Range operieren:
@@ -246,13 +251,11 @@ die möglicherweise Verwirrung stiften können:
 ```cpp
 01: std::vector<int> numbers = { 1, 2, 3, 4, 5, 6 };
 02: 
-03: for (auto n : std::views::take(numbers, 3)) {           // Factory / Range Adaptor
-04:     std::print("{} ", n);
-05: }
-06: 
-07: for (auto n : std::ranges::take_view{ numbers, 3 }) {   // constructor
-08:     std::print("{} ", n);
-09: }
+03: // Range Adaptor Closure Object
+04: std::println("{}", std::views::take(numbers, 3));           // Factory / Range Adaptor
+05: 
+06: // Creating 'std::ranges::take_view' explicitely
+07: std::println("{}", std::ranges::take_view{ numbers, 3 });   // Constructor
 ```
 
 Beide Varianten führen exakt zum gleichen Ergebnis und Verhalten:
@@ -271,7 +274,7 @@ Wir machen die Beobachtung, dass Views normalerweise nicht mit ihren Konstruktor
 sondern durch *Range Adaptoren* (Bereichsadaptoren) erstellt werden. 
 Hierfür sprechen einige Gründe.
 
-#### Optimierungen durch Range Adaptoren
+##### 1. Optimierungen durch Range Adaptoren
 
 In der Regel sollte man die vorhandenen Bereichsadaptoren verwenden, um Views zu erstellen und zu initialisieren.
 Sie sind einfacher zu handhaben, agieren oft &bdquo;intelligenter&rdquo; und bieten unter Umständen Optimierungen.
@@ -287,7 +290,7 @@ falls es sich bei dem übergebenen Bereich bereits um einen `std::string_view` h
 
 `std::ranges::take_view{ numbers, 3 }` hingegen erzwingt immer die Erstellung einer `take_view`-Instanz &ndash; ohne diese Optimierungen.
 
-#### Unterstützung für den Pipe-Operator (`|`)
+##### 2. Unterstützung für den Pipe-Operator (`|`)
 
 Nur `std::views::take` funktioniert als *Range Adaptor Closure Object* mit dem Pipe-Operator,
 was das Verketten von Operationen deutlich lesbarer macht:
@@ -305,10 +308,10 @@ da es lesbarer ist, sich verketten lässt und unter der Haube oft effizientere T
 | :- | :- | :- |
 | Art | Funktionsobjekt (Range Adaptor) | Klassentemplate (View-Typ) |
 | Typ-Optimierung | Ja (gibt oft flachere Typen zurück) | Nein (erzeugt immer ein `take_view`-Objekt) |
-| Pipe-Syntax (`\|`) | Ja (`(range ` `\|` `std::views::take(n))`) | Nein |
+| Pipe-Syntax (`\|`) | Ja | Nein |
 | Empfehlung | Standardnotation im Alltag | Nur nötig, wenn explizit der Typ `take_view` verlangt wird |
 
-*Tabelle* 1: Vergleich von `std::views::take(r, n)` und `std::ranges::take_view{r, n}` im Überblick.
+*Tabelle* 1: Vergleich von `std::views::take(r, n)` und `std::ranges::take_view{r, n}`.
 
 ---
 
@@ -322,13 +325,11 @@ Das Beispiel
 
 ```cpp
 01: std::vector<int> numbers = { 1, 2, 3, 4, 5, 6 };
-02: 
-03: auto view = std::ranges::take_view{ numbers, 3 };
-04: 
-05: std::ranges::for_each(
-06:     view,
-07:     [] (auto n) { std::print("{} ", n); }
-08: );
+02:     
+03: // creating view explicitely
+04: auto view = std::ranges::take_view{ numbers, 3 };
+05:     
+06: std::println("{}", view);
 ```
 
 sieht mit Bereichsadaptoren so aus:
@@ -336,17 +337,16 @@ sieht mit Bereichsadaptoren so aus:
 ```cpp
 01: std::vector<int> numbers = { 1, 2, 3, 4, 5, 6 };
 02: 
-03: auto view = numbers | std::views::take(3);
-04:             
-05: for (auto n : view) {
-06:     std::print("{} ", n);
-07: }
+03: // creating view with pipeline notation
+04: auto view = numbers | std::views::take(3);
+05: 
+06: std::println("{}", view);
 ```
 
 *Ausgabe*:
 
 ```
-1 2 3
+[1, 2, 3]
 ```
 
 Ein weiteres Beispiel:
@@ -354,55 +354,20 @@ Ein weiteres Beispiel:
 ```cpp
 01: std::vector<int> numbers = { 1, 2, 3, 4, 5, 6 };
 02: 
-03: auto result = numbers 
+03: auto view = numbers
 04:     | std::views::filter([](auto n) { return n % 2 == 0; })
 05:     | std::views::transform([](auto n) { return n * 2; });
 06: 
-07: for (auto n : result) {
-08:     std::print("{} ", n);
-09: }
+07: std::println("{}", view);
 ```
 
 *Ausgabe*:
 
 ```
-4 8 12
+[4, 8, 12]
 ```
 
-Und ein etwas komplexeres Beispiel:
-
-```cpp
-01: std::vector<int> numbers = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 };
-02: 
-03: auto view =
-04:     std::views::reverse(
-05:         std::views::take(
-06:             std::views::transform(
-07:                 std::views::filter(numbers, [](auto n) { return n % 3 == 0; }),
-08:                 [](auto n) { return n * n; }
-09:             ),
-10:             3
-11:         )
-12:     );
-13: 
-14: for (auto n : view) {
-15:     std::print("{} ", n);
-16: }
-```
-
-*Ausgabe*:
-
-```
-81 36 9
-```
-
-Syntaktisch gesehen ist das letzte Beispiel nicht nachahmenswert.
-Die übermäßige Verschachtelung führt zu Lesbarkeits- und Wartungsproblemen.
-
-Aus diesem Grund gibt es eine weitere Möglichkeit, Bereiche und Ansichten zu kombinieren,
-indem man den Pipe-Operator `|` verwendet:
-
-*Beispiel*:
+Und noch ein etwas komplexeres Beispiel:
 
 ```cpp
 01: std::vector<int> numbers = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 };
@@ -413,29 +378,135 @@ indem man den Pipe-Operator `|` verwendet:
 06:     | std::views::take(3)
 07:     | std::views::reverse;
 08: 
-09: for (auto n : view) {
-10:     std::print("{} ", n);
-11: }
+09: std::println("{}", view);
+```
+
+*Ausgabe*:
+
+```
+[81, 36, 9]
+```
+
+Syntaktisch gesehen könnte man das letzte Beispiel auch ohne Pipe-Operator formulieren.
+Diese Schreibweise ist nicht nachahmenswert,
+die übermäßige Verschachtelung führt zu Lesbarkeits- und Wartungsproblemen:
+
+*Beispiel*:
+
+
+```cpp
+01: std::vector<int> numbers = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 };
+02: 
+03: // because a view is a range, we can use a view as an argument of another view
+04: auto view =
+05:     std::views::reverse(
+06:         std::views::take(
+07:             std::views::transform(
+08:                 std::views::filter(numbers, [](auto n) { return n % 3 == 0; }),
+09:                 [](auto n) { return n * n; }
+10:             ),
+11:             3
+12:         )
+13:     );
+14: 
+15: std::println("{}", view);
+```
+
+---
+
+## Ansichten können auf einen Bereich auch schreibend zugreifen <a name="link8"></a>
+
+Ansichten haben üblicherweise Referenzsemantik.
+Das bedeutet, dass Ansichten prinzipiell sowohl zum Lesen als auch zum Schreiben verwendet werden können.
+
+  * Werden Elemente des referenzierten Bereichs geändert, so wurden die Elemente der Ansicht geändert.
+  * Werden Elemente der Ansicht geändert, so wurden die Elemente des referenzierten Bereichs geändert.
+
+Es folgen vier Beispiele zu diesem Thema:
+
+```cpp
+01: void test_01()
+02: {
+03:     std::vector<int> numbers = { 1, 2, 3, 4, 5, 6 };
+04: 
+05:     auto view = numbers | std::views::transform([](auto& n) { n *= 2; return n; });
+06: 
+07:     // simple traversal to trigger execution of the view with the help of 'std::println'
+08:     std::println("{}", view);
+09: }
+10: 
+11: void test_02 ()
+12: {
+13:     std::vector<int> numbers = { 1, 2, 3, 4, 5, 6 };
+14: 
+15:     auto view = numbers | std::views::transform([](auto& n) { n *= 2; return n; });
+16: 
+17:     // simple traversal to trigger execution of the view with the help of 'std::ranges::for_each'
+18:     std::ranges::for_each(
+19:         view,
+20:         [](auto) {}     // second parameter needed - no-op Lambda
+21:     );
+22: 
+23:     std::println("{}", numbers);
+24: }
+25: 
+26: void test_03()
+27: {
+28:     std::vector<int> numbers = { 1, 2, 3, 4, 5, 6 };
+29: 
+30:     // better implementation - but no view used
+31:     std::ranges::for_each(
+32:         numbers,
+33:         [](auto& n) { n *= 2; return n; }
+34:     );
+35: 
+36:     std::println("{}", numbers);
+37: }
+38: 
+39: void test_04()
+40: {
+41:     std::vector<int> numbers = { 1, 2, 3, 4, 5, 6 };
+42: 
+43:     auto view = numbers | std::views::transform([](auto n) { return n * 2; });
+44: 
+45:     std::ranges::copy(
+46:         view,
+47:         numbers.begin()        // overwrites numbers directly
+48:     );
+49: 
+50:     std::println("{}", numbers);
+51: }
+```
+
+Ausgabe:
+
+```
+[2, 4, 6, 8, 10, 12]
+[2, 4, 6, 8, 10, 12]
+[2, 4, 6, 8, 10, 12]
+[2, 4, 6, 8, 10, 12]
 ```
 
 ---
 
 ## *Lazy Evaluation* (*Lazy* Auswertung) <a name="link8"></a>
 
+Wir halten in Bezug auf Ansichten fest:
+
   * Eine Ansicht ist lediglich die Beschreibung einer Verarbeitung.
 
   * Die Verarbeitung findet nicht statt, wenn man die Ansicht definiert.
 
-  * Die eigentliche Verarbeitung wird Element für Element ausgeführt, wenn der nächste Wert *angefordert* wird.
+  * Die eigentliche Verarbeitung wird Element für Element ausgeführt, wenn ein Wert *angefordert* wird.
 
 *Beispiel*:
 
 ```cpp
-01: auto lazySquares = 
-02:     std::views::iota(1, 10) | std::views::transform([](auto i) { return i * i; });
+01: auto lazySquares = std::views::iota(1, 10)
+02:     | std::views::transform([](auto i) { return i * i; });
 03: 
 04: for (auto n : lazySquares) {
-05:     std::print("{} ", n);             // squares are calculated here
+05:     std::print("{} ", n);     // squares are calculated here
 06: }
 ```
 
@@ -445,15 +516,65 @@ indem man den Pipe-Operator `|` verwendet:
 1 4 9 16 25 36 49 64 81
 ```
 
+oder noch kürzer:
+
+```cpp
+01: auto lazySquares = std::views::iota(1, 10)
+02:     | std::views::transform([](auto i) { return i * i; });
+03: 
+04: std::println("{}", lazySquares);    // squares are calculated here
+```
+
+*Ausgabe*:
+
+```
+[1, 4, 9, 16, 25, 36, 49, 64, 81]
+```
+
+Ein weiteres Beispiel zur Berechnung von Primzahlen:
+
+```cpp
+01: bool isPrime(int num)
+02: {
+03:     if (num < 2) return false;
+04:     if (num == 2) return true;
+05:     if (num % 2 == 0) return false;
+06: 
+07:     for (int i = 3; i <= num / i; i += 2) {
+08:         if (num % i == 0) {
+09:             return false;
+10:         }
+11:     }
+12: 
+13:     return true;
+14: }
+15: 
+16: void test()
+17: {
+18:     // filter the numbers to keep only prime numbers and take the first 20
+19:     auto primesView = std::views::iota(1'000'001)
+20:         | std::views::filter(isPrime)
+21:         | std::views::take(5);
+22: 
+23:     std::println("{}", primesView);     // prime numbers are calculated here
+24: }
+```
+
+*Ausgabe*:
+
+```
+[1000003, 1000033, 1000037, 1000039, 1000081]
+```
+
 ---
 
 ## *Eager Evaluation* (*Gierige* Auswertung) <a name="link9"></a>
 
-  * Ab C++ 23 gibt es mit `std::ranges::to` eine einfache Möglichkeit,
-  dass eine View *gierig* ausgewertet wird und das Ergebnis in einem Container gespeichert wird.
+Ab C++ 23 gibt es mit `std::ranges::to` eine einfache Möglichkeit,
+dass eine View *gierig* ausgewertet wird und das Ergebnis in einem Container gespeichert wird.
 
-  * `std::ranges::to` ist ein Klassentemplate, der Elementtyp kann infolgedessen weggelassen werden
-  und wird dann mithilfe von CTAD (*Class Template Argument Deduction*) entsprechend dem Elementtyp der View abgeleitet.
+`std::ranges::to` ist ein Klassentemplate, der Elementtyp kann infolgedessen weggelassen werden
+und wird dann mithilfe von CTAD (*Class Template Argument Deduction*) entsprechend dem Elementtyp der View abgeleitet.
 
 
 *Beispiel*:
@@ -468,122 +589,70 @@ indem man den Pipe-Operator `|` verwendet:
 07: }
 ```
 
+*Ausgabe*:
+
+```
+[1, 4, 9, 16, 25, 36, 49, 64, 81]
+```
+
+Ein zweites Beispiel:
+
+```cpp
+01: std::string_view str{ "hello world" };
+02: 
+03: auto upper = str
+04:     | std::views::transform([](char c) { return std::toupper(c); })
+05:     | std::ranges::to<std::string>();
+06: 
+07: std::println("{} ", upper);
+```
 
 *Ausgabe*:
 
 ```
-1 4 9 16 25 36 49 64 81
+HELLO WORLD
 ```
 
 ---
 
 ## Begrenzte vs. unbegrenzte (unendliche) Ranges <a name="link10"></a>
 
-  * `std::views::iota` kann als eine *Range-Factory* angesehen werden,
-  die eine Sequenz von Elementen generiert, indem sie einen Anfangswert wiederholt inkrementiert.
+`std::views::iota` kann als eine *Range-Factory* angesehen werden,
+die eine Sequenz von Elementen generiert, indem sie einen Anfangswert wiederholt inkrementiert.
 
-  * Die Sequenz kann entweder begrenzt oder unbegrenzt (unendlich) sein.
+Die Sequenz kann entweder begrenzt oder unbegrenzt (unendlich) sein.
 
-  * `std::views::iota(10)` ist eine *lazy* View. Sie erzeugt nur dann einen neuen Wert,
-  wenn dieser angefordert wird.
+`std::views::iota(10)` ist eine *lazy* View. Sie erzeugt nur dann einen neuen Wert,
+wenn dieser angefordert wird.
 
 
 *Beispiel*:
 
 ```cpp
 01: // use bounded std::views::iota with begin and end value
-02: for (int n : std::views::iota(0, 10)) {
-03:     std::print("{} ", n);
-04: }
-05: std::println();
-06:         
-07: // use infinite std::views::iota in combination with std::views::take
-08: for (int n : std::views::iota(0) | std::views::take(10)) { 
-09:     std::print("{} ", n);
-10: }
-11: std::println();
-12:         
-13: // use infinite std::views::iota in combination with std::views::take_while
-14: for (int n : std::views::iota(0) | std::views::take_while([] (int y) { return y < 10; })) {
-15:     std::print("{} ", n);
-16: }
-17: std::println();
-```
-
-*Ausgabe*:
-
-```
-0 1 2 3 4 5 6 7 8 9
-0 1 2 3 4 5 6 7 8 9
-0 1 2 3 4 5 6 7 8 9
-```
-
----
-
-## *Lazy* Auswertung: Beispiel für Primzahlen <a name="link11"></a>
-
-Wir betrachten ein Beispiel zur Berechnung von Primzahlen:
-
-*Beispiel*:
-
-```cpp
-01: static bool isPrime(int num)
-02: {
-03:     if (num < 2) return false;
-04:     if (num == 2) return true;
-05:     if (num % 2 == 0) return false;
+02: std::println("{} ", std::views::iota(0, 10));
+03: 
+04: // use infinite std::views::iota in combination with std::views::take
+05: std::println("{} ", std::views::iota(0) | std::views::take(10));
 06: 
-07:     for (int i = 3; i * i <= num; i += 2) {
-08:         if (num % i == 0) {
-09:             return false;
-10:         }
-11:     }
-12: 
-13:     return true;
-14: }
-15: 
-16: void test()
-17: {
-18:     // generate an infinite range starting from 2
-19:     auto numbers = std::ranges::iota_view{ 2 };
-20: 
-21:     // filter the numbers to keep only prime numbers and take the first 20 ones
-22:     auto primeNumbers = numbers
-23:         | std::views::filter(isPrime)
-24:         | std::views::take(20);
-25: 
-26:     // print the first 20 prime numbers
-27:     for (auto prime : primeNumbers) {
-28:         std::print("{} ", prime);
-29:     }
-30: }
+07: // use infinite std::views::iota in combination with std::views::take_while
+08: std::println("{} ", std::views::iota(0) | std::views::take_while([](int y) { return y < 10; }));
 ```
 
 *Ausgabe*:
 
 ```
-3 5 7 11 13 17 19 23 29 31 37 41 43 47 53 59 61 67 71 73
+[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 ```
 
 ---
 
 ## Projektionen (*Projections*) <a name="link12"></a>
 
-  * Viele bereichsbasierte Algorithmen haben einen so genannten *Projektionsparameter*,
+Viele bereichsbasierte Algorithmen haben einen so genannten *Projektionsparameter*,
   einen Rückruf, der jedes Element vor der Verarbeitung transformiert.
-
-  * Beispiel: Projektionsparameter der Funktion `std::ranges::sort()`<br />
-  (entnommen aus [https://en.cppreference.com/w/cpp/algorithm/ranges/sort](https://en.cppreference.com/w/cpp/algorithm/ranges/sort)):
-
-```cpp
-
-template<ranges::random_access_range R,
-         class Comp = ranges::less,
-         class Proj = std::identity>
-    requires std::sortable<ranges::iterator_t<R>, Comp, Proj>
-constexpr ranges::borrowed_iterator_t<R>
-sort( R&& r, Comp comp = {}, Proj proj = {} );
-```
 
 
 *Beispiel*:
