@@ -667,17 +667,14 @@ Viele bereichsbasierte Algorithmen haben einen so genannten *Projektionsparamete
 07:     [](auto n) { return std::abs(n); }    // projection
 08: );
 09: 
-10: for (auto elem : numbers) {
-11:     std::print("{} ", elem);
-12: }
-13: std::println();
+10: std::println("{}", numbers);
 ```
 
 
 *Ausgabe*:
 
 ```
-1 2 -3 4 -5 -6 7 -8 -9 10
+[1, 2, -3, 4, -5, -6, 7, -8, -9, 10]
 ```
 
 *Beispiel*:
@@ -688,41 +685,87 @@ Viele bereichsbasierte Algorithmen haben einen so genannten *Projektionsparamete
 03: // using defaulted projection with original value
 04: std::ranges::sort(
 05:     numbers,
-06:     {},           // default: std::ranges::less comparison
-07:     {}            // default: identity
+06:     {},   // default: std::ranges::less comparison
+07:     {}    // default: identity
 08: );
 09: 
-10: for (auto elem : numbers) {
-11:     std::print("{} ", elem);
-12: }
+10: std::println("{}", numbers);
 ```
 
 *Ausgabe*:
 
 ```
--9 -8 -6 -5 -3 1 2 4 7 10
+[-9, -8, -6, -5, -3, 1, 2, 4, 7, 10]
+```
+
+*Beispiel*:
+
+```cpp
+01: struct Person
+02: {
+03:     std::string m_name{};
+04:     std::size_t m_age{};
+05: };
+06: 
+07: template <>
+08: struct std::formatter<Person>
+09: {
+10:     constexpr auto parse(std::format_parse_context& ctx) {
+11:         return ctx.begin();
+12:     }
+13: 
+14:     auto format(const Person& person, auto& ctx) const {  // need std::formattable<Person, char> context
+15:         return std::format_to(ctx.out(), "Name: {}, Age: {}", person.m_name, person.m_age);
+16:     }
+17: };
+18: 
+19: // sort struct by different fields
+20: std::vector<Person> persons{
+21:     { "Sepp",  35 },
+22:     { "Hans",  45 },
+23:     { "Anton", 40 },
+24:     { "Joe",   20 },
+25: };
+26: 
+27: // ascending by name
+28: std::ranges::sort(
+29:     persons,
+30:     {}, 
+31:     &Person::m_name
+32: );  
+33: 
+34: std::println("{}", persons);
+```
+
+*Ausgabe*:
+
+```
+[Name: Anton, Age: 40, Name: Hans, Age: 45, Name: Joe, Age: 20, Name: Sepp, Age: 35]
+[Name: Sepp, Age: 35, Name: Joe, Age: 20, Name: Hans, Age: 45, Name: Anton, Age: 40]
+[Name: Joe, Age: 20, Name: Sepp, Age: 35, Name: Anton, Age: 40, Name: Hans, Age: 45]
+[Name: Hans, Age: 45, Name: Anton, Age: 40, Name: Sepp, Age: 35, Name: Joe, Age: 20]
 ```
 
 ---
 
 ## Sentinels <a name="link13"></a>
 
-  * *Sentinels* stellen das Ende eines Bereichs dar:
+*Sentinels* stellen das Ende eines Bereichs dar:
 
-  * Beispiele für Sentinels in der Programmierung:
+Beispiele für Sentinels in der Programmierung:
 
-    * EOF als Ende eines Dateistreams
-    * Der Nullterminator `\0` als Ende einer Zeichenfolge im C-Stil
-    * `nullptr` als Ende einer verketteten Liste
-    * `-1` als Ende einer Liste mit nicht-negativen Ganzzahlen
-    * `\n` als Ende einer Zeile
+  * EOF als Ende eines Dateistreams
+  * Der Nullterminator `\0` als Ende einer Zeichenfolge im C-Stil
+  * `nullptr` als Ende einer verketteten Liste
+  * `-1` als Ende einer Liste mit nicht-negativen Ganzzahlen
+  * `\n` als Ende einer Zeile
 
-  * Im Gegensatz zum traditionellen, iteratorenbasierten STL-Ansatz,
-  bei dem Anfang und Ende einer Sequenz (STL-Container) durch Iteratoren desselben Typs gekennzeichnet sind,
-  können der Typ des Sentinels und der des Anfangsiterators unterschiedlich sein.
+Im Gegensatz zum traditionellen, iteratorenbasierten STL-Ansatz,
+bei dem Anfang und Ende einer Sequenz (STL-Container) durch Iteratoren desselben Typs gekennzeichnet sind,
+können der Typ des Sentinels und der des Anfangsiterators unterschiedlich sein.
 
-  * Dieses Feature kann nützlich sein,
-  wenn das Ende der Sequenz ungewiss ist, bis es während der Iteration erreicht wird.
+Dieses Feature kann nützlich sein,
+wenn das Ende der Sequenz ungewiss ist, bis es während der Iteration erreicht wird.
 
 
 *Beispiel*:
@@ -735,7 +778,7 @@ Viele bereichsbasierte Algorithmen haben einen so genannten *Projektionsparamete
 05:     }
 06: };
 07: 
-08: static void ranges_sentinels_01()
+08: void test()
 09: {
 10:     std::vector<int> numbers{ 1, 2, 3, -4, 5, 6 };
 11: 
@@ -743,19 +786,17 @@ Viele bereichsbasierte Algorithmen haben einen so genannten *Projektionsparamete
 13:         numbers.begin(),
 14:         NegativeNumber{},   // <== sentinel
 15:         numbers.begin(),
-16:         [](const auto& n) { return n * n; }
+16:         [](auto n) { return n * n; }
 17:     );
 18: 
-19:     for (auto elem : numbers) {
-20:         std::print("{} ", elem);
-21:     }
-22: }
+19:     std::println("{}", numbers);
+20: }
 ```
 
 *Ausgabe*:
 
 ```
-1 4 9 -4 5 6
+[1, 4, 9, -4, 5, 6]
 ```
 
 *Beispiel*:
@@ -768,6 +809,8 @@ Viele bereichsbasierte Algorithmen haben einen so genannten *Projektionsparamete
 05:     NegativeNumber{},     // <== sentinel
 06:     [] (auto n) { std::print("{} ", n); }
 07: );
+08: 
+09: std::println("{}", numbers);
 ```
 
 *Ausgabe*:
@@ -781,22 +824,18 @@ Viele bereichsbasierte Algorithmen haben einen so genannten *Projektionsparamete
 ```cpp
 01: std::vector<int> numbers{ 1, 2, 3, -4, 5, 6 };
 02: 
-03: auto range{ 
-04:     std::ranges::subrange{
-05:         numbers.begin(),
-06:         NegativeNumber{}    // <== sentinel
-07:     }
-08: };
-09: 
-10: for (auto elem : range) {
-11:     std::print("{} ", elem);
-12: }
+03: auto range = std::ranges::subrange{
+04:     numbers.begin(),
+05:     NegativeNumber{}   // <== sentinel
+06: };
+07: 
+08: std::println("{}", range);
 ```
 
 *Ausgabe*:
 
 ```
-1 2 3
+[1, 2, 3]
 ```
 
 

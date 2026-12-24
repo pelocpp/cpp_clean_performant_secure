@@ -429,9 +429,6 @@ namespace {
             }
         );
 
-        //for (auto elem : numbers) {
-        //    std::print("{} ", elem);
-        //}
         std::println("{}", numbers);
     }
 
@@ -446,10 +443,7 @@ namespace {
             [](auto n) { return std::abs(n); }    // projection
         );
 
-        for (auto elem : numbers) {
-            std::print("{} ", elem);
-        }
-        std::println();
+        std::println("{}", numbers);
     }
 
     void ranges_projections_03()
@@ -463,10 +457,7 @@ namespace {
             {}    // default: identity
         );
 
-        for (auto elem : numbers) {
-            std::print("{} ", elem);
-        }
-        std::println();
+        std::println("{}", numbers);
     }
 }
 
@@ -483,7 +474,7 @@ struct std::formatter<Person>
         return ctx.begin();
     }
 
-    auto format(const Person& person, std::format_context& ctx) const {
+    auto format(const Person& person, auto& ctx) const {
         return std::format_to(ctx.out(), "Name: {}, Age: {}", person.m_name, person.m_age);
     }
 };
@@ -503,17 +494,14 @@ namespace {
             { "Joe",   20 },
         };
 
-       // ascending by name
-       std::ranges::sort(
-           persons,
-           {}, 
-           &Person::m_name
-       );                     
+        // ascending by name
+        std::ranges::sort(
+            persons,
+            {}, 
+            &Person::m_name
+        );                     
 
-       for (const auto& person : persons) {
-           std::println("{} ", person);
-       }
-       std::println();
+       std::println("{}", persons);
 
        // descending by name
        std::ranges::sort(
@@ -522,10 +510,7 @@ namespace {
            &Person::m_name
        );
 
-       for (const auto& person : persons) {
-           std::println("{} ", person);
-       }
-       std::println();
+       std::println("{}", persons);
 
        // ascending by age
        std::ranges::sort(
@@ -534,10 +519,7 @@ namespace {
            &Person::m_age
        );
        
-       for (const auto& person : persons) {
-           std::println("{} ", person);
-       }
-       std::println();
+       std::println("{}", persons);
 
        // descending by age
        std::ranges::sort(
@@ -546,10 +528,7 @@ namespace {
            &Person::m_age
        );
 
-       for (const auto& person : persons) {
-           std::println("{} ", person);
-       }
-       std::println();
+       std::println("{}", persons);
     }
 
     void ranges_projections()
@@ -581,10 +560,7 @@ namespace {
             [](auto n) { return n * n; }
         );
 
-        for (auto elem : numbers) {
-            std::print("{} ", elem);
-        }
-        std::println();
+        std::println("{}", numbers);
     }
 
     void ranges_sentinels_02()
@@ -603,17 +579,12 @@ namespace {
     {
         std::vector<int> numbers{ 1, 2, 3, -4, 5, 6 };
 
-        auto range{ 
-            std::ranges::subrange{
-                numbers.begin(),
-                NegativeNumber{}   // <== sentinel
-            }
+        auto range = std::ranges::subrange{
+            numbers.begin(),
+            NegativeNumber{}   // <== sentinel
         };
 
-        for (auto elem : range) {
-            std::print("{} ", elem);
-        }
-        std::println();
+        std::println("{}", range);
     }
 
     struct TerminatingZero
@@ -1047,8 +1018,8 @@ void ranges_overview()
     //ranges_lazy_evaluation();
     //ranges_eager_evaluation();
     //ranges_bounded_vs_unbounded_range();
-    ranges_projections();
-    //ranges_sentinels();
+    //ranges_projections();
+    ranges_sentinels();
     //ranges_dangling_iterators();
     //ranges_keys_view_and_values_view();
     //ranges_common_view();
