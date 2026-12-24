@@ -872,15 +872,13 @@ H e l l o ,   W o r l d !
 
 ## *Dangling Iterators* / *Borrowed Iterators*  <a name="link14"></a>
 
-  * Wenn man einen temporären Bereich an einen Algorithmus übergibt, der einen Iterator zurückgibt,
-  ist der zurückgegebene Iterator am Ende der Anweisung ungültig, da der Bereich zerstört wird.
+Wenn man einen temporären Bereich an einen Algorithmus übergibt, der einen Iterator zurückgibt,
+ist der zurückgegebene Iterator am Ende der Anweisung ungültig, da der Bereich in der Zwischenzeit zerstört worden ist.
 
-  * Dieses Problem würde nicht auftreten, wenn man einen Bereich mit zwei Argumenten definiert (Anfang und Ende).
+Die *Ranges* Bibliothek führt zu diesem Zweck das Konzept so genannter &bdquo;*Borrowed Iterators*&rdquo; ein.
 
-  * Die *Ranges* Bibliothek führt zu diesem Zweck das Konzept so genannter *Borrowed Iterators* ein.
-
-  * Wenn der an einen Algorithmus übergebene Range ein temporäres Objekt ist,
-  dann ist der Rückgabewert ein Objekt vom Typ `std::ranges::dangling`.
+Wenn der an einen Algorithmus übergebene Range ein temporäres Objekt ist,
+dann ist der Rückgabewert ein Objekt vom Typ `std::ranges::dangling`.
 
 *Beispiel*:
 
@@ -904,14 +902,13 @@ Dieses Beispiel ist *nicht* übersetzungsfähig! Die Fehlermeldung lautet in etw
 Error: You cannot dereference an operand of type 'std::ranges::dangling'
 ```
 
-  * Der Typ `std::ranges::dangling` stellt keinerlei Operationen bereit,
-  man kann ihn in einem Programm nicht verwenden!
-  Er dient ausschließlich dem Zweck,
-  eine praktische Fehlermeldung zu erzeugen,
-  um darauf hinzuweisen, was schiefgelaufen ist.
+Der Typ `std::ranges::dangling` stellt keinerlei Operationen bereit,
+man kann ihn in einem Programm nicht verwenden!
+Er dient ausschließlich dem Zweck, eine praktische Fehlermeldung zu erzeugen,
+um darauf hinzuweisen, was schiefgelaufen ist.
 
-  * Die Lösung des Problems besteht darin, dass man dem temporären Bereich
-  einen Namen geben muss:
+Die Lösung des Problems besteht darin, dass man dem temporären Bereich
+einen Namen geben muss:
 
 *Beispiel*:
 
@@ -936,18 +933,17 @@ Error: You cannot dereference an operand of type 'std::ranges::dangling'
 Value 3 found!
 ```
 
-
 ---
 
 ## `std::map`: Views für Schlüssel und Werte von Assoziativ-Containern <a name="link15"></a>
 
-  * Mit *Ranges* ist es erheblich leichter, auf die Schlüssel und Werte von
-  Assoziativ-Containern wie `std::map`, `unordered_map`, etc. zugreifen zu können. 
+Mit *Ranges* ist es erheblich leichter, auf die Schlüssel und Werte von
+Assoziativ-Containern wie `std::map`, `unordered_map`, etc. zugreifen zu können. 
 
-  * Es gibt sogar gleich mehrere Möglichkeiten bzw. Schreibweisen,
-  wir werfen einen Blick auf die Ermittlung der Schlüssel.
+Es gibt sogar gleich mehrere Möglichkeiten bzw. Schreibweisen,
+wir werfen einen Blick auf die Ermittlung der Schlüssel.
 
-  * Klassische Vorgehensweise &ndash; auschließlich Verwendung der STL:
+Klassische Vorgehensweise &ndash; auschließlich Verwendung der STL:
 
 *Beispiel*:
 
@@ -960,7 +956,7 @@ Value 3 found!
 06:     { "five",  5 } 
 07: };
 08: 
-09: std::vector<std::string> keys{};
+09: std::vector<std::string> keys;
 10: 
 11: std::transform(
 12:     map.begin(),
@@ -969,19 +965,16 @@ Value 3 found!
 15:     [] (const auto& elem) { return elem.first; }
 16: );
 17: 
-18: for (const auto& key : keys) {
-19:     std::print("{} ", key);
-20: }
+18: std::println("{}", keys);
 ```
 
 *Ausgabe*:
 
 ```
-five four one three two
+["five", "four", "one", "three", "two"]
 ```
 
-  * Moderne Vorgehensweise &ndash; Verwendung der *Ranges* Bibliothek:
-
+Moderne Vorgehensweise &ndash; Verwendung der *Ranges* Bibliothek:
 
 *Beispiel*:
 
@@ -994,46 +987,54 @@ five four one three two
 06:     { "five",  5 }
 07: };
 08: 
-09: auto strings{ std::views::keys(map) };
-10: 
-11: for (const auto& s : strings) { std::print("{} ", s); }
-12: std::println();
-13:         
-14: for (const auto& s : std::views::keys(map)) { std::print("{} ", s); }
+09: auto keys{ std::views::keys(map) };
+10: std::println("{}", keys);
+11: 
+12: for (const auto& s : std::views::keys(map)) {
+13:     std::print("{} ", s); 
+14: }
 15: std::println();
 16: 
 17: auto keysView = map | std::views::keys;
-18: 
-19: for (const auto& s : keysView) { 
-20:     std::print("{} ", s);
-21: }
+18: std::println("{}", keysView);
 ```
 
-Das Beispiel produziert diesselbe Ausgabe wie das Beispiel zuvor.
+*Ausgabe*:
+
+```
+["five", "four", "one", "three", "two"]
+five four one three two
+["five", "four", "one", "three", "two"]
+```
 
 ---
 
 ## `std::views::common` <a name="link16"></a>
 
-Der Gebrauch von `std::views::common` ermöglicht:
+Der Gebrauch von `std::views::common` ermöglicht
 
-  * Kombination von `std::ranges::views` und `std::accumulate` (kein bereichsbasierter Algorithmus)
+  * eine Kombination von `std::ranges::views` und `std::accumulate` (kein bereichsbasierter Algorithmus)
 
-  * `std::views::common` erstellt eine View mit konsistenten Typen von Anfangs- und Enditeratoren.
+`std::views::common` erstellt eine View mit konsistenten Typen von Anfangs- und Enditeratoren.
 
 
 *Beispiel*:
 
 ```cpp
-01: auto numbers = std::views::iota(1) | std::views::take(10);
-02:         
-03: auto evenNumbers = numbers
-04:     | std::views::filter([](int n) { return n % 2 == 0; })
-05:     | std::views::common;
-06:         
-07: int sum{ std::accumulate(evenNumbers.begin(), evenNumbers.end(), 0) };
-08:         
-09: std::print("Sum: {} ", sum);
+01: auto numbers = std::views::iota(1) 
+02:     | std::views::take(10);
+03:         
+04: auto evenNumbers = numbers
+05:     | std::views::filter([](int n) { return n % 2 == 0; })
+06:     | std::views::common;
+07:         
+08: auto sum = std::accumulate(
+09:     evenNumbers.begin(), 
+10:     evenNumbers.end(), 
+11:     0
+12: );
+13:         
+14: std::println("Sum: {} ", sum);
 ```
 
 
@@ -1132,15 +1133,20 @@ Nun wollen wir die Zeichenfolgen mit `std::views::filter` herausfiltern:
 *Beispiel*:
 
 ```cpp
-01: std::vector<std::variant<int, std::string>> mixedData = { 1, 2, "three", 4, "five", "six" };
-02: 
-03: auto stringValues = mixedData 
-04:     | std::views::filter([](const auto& var) { return std::holds_alternative<std::string>(var); }
-05: );
-06: 
-07: for (const auto& str : stringValues) {
-08:     std::print("{} ", std::get<std::string>(str));
-09: }
+01: std::vector<std::variant<int, std::string>> mixedData = { 
+02:     1, 2, "three", 4, "five", "six" 
+03: };
+04: 
+05: auto someVariants = mixedData
+06:     | std::views::filter([](const auto& var) { return std::holds_alternative<std::string>(var); }
+07: );
+08:         
+09: // someVariants is a (limited) range of std::variant<int, std::string> elements, 
+10: // so std::println doesn't work
+11: for (const auto& str : someVariants) {
+12:     std::print("{} ", std::get<std::string>(str));
+13: }
+14: std::println();
 ```
 
 *Ausgabe*:
@@ -1169,20 +1175,19 @@ Man kann Elementen Elemente eines anderen Typs zuordnen.
 07:     { 4, "four"  },
 08:     { 5, "five"  }
 09: };
-10:         
+10: 
 11: auto result = numbers
 12:     | std::views::filter([](auto n) { return n <= 5; })
 13:     | std::views::transform([&](auto n) { return map[n]; });
-14:         
-15: for (const auto& str : result) {
-16:     std::print("{} ", str);
-17: }
+14: 
+15: std::println("{} ", result);
+
 ```
 
 *Ausgabe*:
 
 ```
-one two three four five
+["one", "two", "three", "four", "five"]
 ```
 
 ---
@@ -1199,32 +1204,29 @@ Also eine Zeichenkette `123Hello456` ist in die Zeichenkette `hello` umzuwandeln
 ```cpp
 01: auto trimToWord = [](const auto& word) {
 02: 
-03:     auto not_is_alpha = [](char ch) {
+03:     auto notIsAlpha = [] (unsigned char ch) {
 04:         return !std::isalpha(ch);
-05:         };
+05:     };
 06: 
-07:     auto to_lower = [](char ch) {
-08:         return std::tolower(ch);
-09:         };
+07:     auto toLower = [] (unsigned char ch) {
+08:         return static_cast<char>(std::tolower(ch));
+09:     };
 10: 
 11:     auto view = std::views::all(word)
-12:         | std::views::drop_while(not_is_alpha)
+12:         | std::views::drop_while(notIsAlpha)
 13:         | std::views::reverse
-14:         | std::views::drop_while(not_is_alpha)
+14:         | std::views::drop_while(notIsAlpha)
 15:         | std::views::reverse
-16:         | std::views::transform(to_lower)
-17:         | std::ranges::to<std::string>();
-18: 
-19:     std::string result{ view.begin(), view.end() };
+16:         | std::views::transform(toLower);
+17: 
+18:     return std::string{ view.begin(), view.end() };
+19: };
 20: 
-21:     return result;
-22: };
+21: std::string word{ "123HELLO456" };
+22: std::println("Word: {}", word);
 23: 
-24: std::string word{ "123HELLO456" };
+24: word = trimToWord(word);
 25: std::println("Word: {}", word);
-26: 
-27: word = trimToWord(word);
-28: std::println("Word: {}", word);
 ```
 
 *Ausgabe*:
