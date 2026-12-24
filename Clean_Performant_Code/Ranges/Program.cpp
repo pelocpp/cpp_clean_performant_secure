@@ -9,10 +9,10 @@ extern void ranges_examples_real_world();
 
 int main()
 {
-    ranges_overview();
-    //ranges_views();
+    //ranges_overview();
+    ranges_views();
     //ranges_examples_conceptual();
-    //ranges_examples_real_world();
+    ranges_examples_real_world();
 
     return 0;
 }

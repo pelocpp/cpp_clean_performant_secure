@@ -9,6 +9,12 @@
 #include <ranges>
 #include <string_view>
 #include <vector>
+#include <algorithm>
+#include <functional>
+#include <ranges>
+#include <string>
+#include <utility>
+#include <vector>
 
 // ==========================================================================
 
@@ -77,7 +83,7 @@ void ranges_10_filter_and_take_view()
 
 // ==========================================================================
 
-void ranges_10_join()
+void ranges_10_join_01()
 {
     // flattens a range of ranges into a single, lazily evaluated sequence
     // without any copies or intermediate containers
@@ -93,6 +99,69 @@ void ranges_10_join()
     }
     std::println();
 }
+
+void ranges_10_join_02()
+{
+    // std::views::join_with:
+    // flattens a range of ranges while inserting a delimiter,
+    // either a single element or a range, between each sub-range
+
+    using namespace std::string_view_literals;
+
+    // join numbers with a single-element delimiter (0)
+    std::vector<std::vector<int>> rows{ { 1, 2 },{ 3, 4 },{ 5, 6 } };
+    auto flat = rows | std::views::join_with(0);
+    std::println("{}", flat);                               // [1, 2, 0, 3, 4, 0, 5, 6]
+     
+    // join strings with a multi-character range delimiter (", ")
+    std::vector<std::string_view> words{ "AAA", "BBB", "CCC" };
+    auto joined = words | std::views::join_with(", "sv);
+    std::println("{}", joined);                             // ['A', 'A', 'A', ',', ' ', 'B', 'B', 'B', ',', ' ', 'C', 'C', 'C']
+
+    // materialize into a std::string (C++23 ranges::to)
+    auto text = joined | std::ranges::to<std::string>();
+    std::println("{}", text);                               // AAA, BBB, CCC
+}
+
+void ranges_10_join()
+{
+    ranges_10_join_01();
+    ranges_10_join_02();
+}
+
+// ==========================================================================
+
+void ranges_10_fold_left_01()
+{
+    // std::ranges::fold_left is a C++23 range algorithm in <algorithm>
+    // that reduces a range from left to right using an initial value init
+    // and a binary callable f, evaluating f(f(...f(init, x1), x2), ..., xn) 
+    // (or returning init if the range is empty).
+
+    std::vector<int> vec{ 1, 2, 3, 4 };
+
+    // sum (explicit operator, no default like std::accumulate)
+    int sum = std::ranges::fold_left(vec, 0, std::plus<>{}); // 10
+
+    // slice with iterators
+    int mid_sum = std::ranges::fold_left(vec.begin() + 1, vec.end() - 1, 0, std::plus<>{});       // 5
+
+    // piped view as the input range
+    // pairs | std::views::values yields 2.f, 3.f, and 3.5f on the fly
+    std::vector<std::pair<char, float>> pairs{ { 'A', 2.f },{ 'B', 3.f },{ 'C', 4.f } };
+    float prod = std::ranges::fold_left(pairs | std::views::values, 3.0f, std::multiplies<>{});   // 3.0f * 2.0f * 3.0f * 4.0f = 72.0
+
+    // fold to a different type with a lambda
+    auto joined = std::ranges::fold_left(vec, std::string{ "start" }, [](std::string acc, auto x) {
+        return acc + ":" + std::to_string(x);
+        });
+}
+
+void ranges_10_fold_left()
+{
+    ranges_10_fold_left_01();
+}
+
 
 // ==========================================================================
 
@@ -821,33 +890,34 @@ void ranges_10_string_view()
 
 void ranges_views()
 {
-    ranges_10_iota_view();
-    ranges_10_counted_view();
-    ranges_10_filter_and_take_view();
-    ranges_10_join();
-    ranges_10_single();
-    ranges_10_empty();
-    ranges_10_split();
-    ranges_10_chunk();
-    ranges_10_slide();
-    ranges_10_stride();
-    ranges_10_zip();
-    ranges_10_adjacent();
-    ranges_10_adjacent_transform();
-    ranges_10_cartesian_product();
-    ranges_10_enumerate();
-    ranges_10_repeat();
-    ranges_10_as_rvalue();
-    ranges_10_as_rvalue();
-    ranges_10_as_const();
-    ranges_10_elements_N();
-    ranges_10_drop();
-    ranges_10_take_while();
-    ranges_10_reverse();
-    ranges_10_common();
-    ranges_10_all();
-    ranges_10_subrange();
-    ranges_10_string_view();
+    //ranges_10_iota_view();
+    //ranges_10_counted_view();
+    //ranges_10_filter_and_take_view();
+    //ranges_10_join();
+    ranges_10_fold_left();
+    //ranges_10_single();
+    //ranges_10_empty();
+    //ranges_10_split();
+    //ranges_10_chunk();
+    //ranges_10_slide();
+    //ranges_10_stride();
+    //ranges_10_zip();
+    //ranges_10_adjacent();
+    //ranges_10_adjacent_transform();
+    //ranges_10_cartesian_product();
+    //ranges_10_enumerate();
+    //ranges_10_repeat();
+    //ranges_10_as_rvalue();
+    //ranges_10_as_rvalue();
+    //ranges_10_as_const();
+    //ranges_10_elements_N();
+    //ranges_10_drop();
+    //ranges_10_take_while();
+    //ranges_10_reverse();
+    //ranges_10_common();
+    //ranges_10_all();
+    //ranges_10_subrange();
+    //ranges_10_string_view();
 }
 
 // ===========================================================================

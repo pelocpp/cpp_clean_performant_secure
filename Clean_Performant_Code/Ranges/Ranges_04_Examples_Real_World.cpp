@@ -8,35 +8,56 @@
 #include <ranges>
 #include <vector>
 #include <sstream>
+#include <vector>
+#include <algorithm>
+#include <functional>
+#include <ranges>
+#include <string>
+#include <utility>
+#include <vector>
+#include <algorithm>
+#include <cctype>
+#include <cstddef>
+#include <cstdlib>
+#include <list>
+#include <map>
+#include <format>
+#include <numeric>
+#include <print>
+#include <ranges>
+#include <string>
+#include <string_view>
+#include <unordered_map>
+#include <variant>
+#include <vector>
 
-namespace Cpp20RangesRealworldExamples
+
+namespace
 {
-    static void example_01_filterMapReduce()
+    struct Book
     {
-        // testing 'Filter-Map-Reduce' Pattern
-        struct Book
-        {
-            std::string m_title;
-            std::string m_author;
-            int m_year;
-            double m_price;
-        };
+        std::string m_title;
+        std::string m_author;
+        int m_year;
+        double m_price;
+    };
 
-        std::list<Book> books
-        {
-            Book{ "C", "Dennis Ritchie", 1972, 11.99 } ,
-            Book{ "Java", "James Gosling", 1995, 19.99 },
-            Book{ "C++", "Bjarne Stroustrup", 1985, 20.00 },
-            Book{ "C#", "Anders Hejlsberg", 2000, 29.99 }
-        };
+    std::list<Book> books
+    {
+        Book{ "C", "Dennis Ritchie", 1972, 11.99 } ,
+        Book{ "Java", "James Gosling", 1995, 19.99 },
+        Book{ "C++", "Bjarne Stroustrup", 1985, 20.00 },
+        Book{ "C#", "Anders Hejlsberg", 2000, 29.99 }
+    };
 
-        // i) filter books which appeared past 1990
-        // ii) extract book title
+    void example_01_filterMapReduce_01()
+    {
+        // demonstrating 'Filter-Map-Reduce' Pattern
         auto titles = books
-            | std::ranges::views::filter([](auto&& b) { return b.m_year >= 1990; })
-            | std::ranges::views::transform([](auto&& b) { return b.m_title; });
+            | std::ranges::views::filter([](auto&& b) { return b.m_year >= 1990; })  // filter books which appeared 1990 or later
+            | std::ranges::views::transform([](auto&& b) -> const std::string& { return b.m_title; });     // extract book title
 
-        // iii) reduce to result string, e.g. comma seperated list
+        // reduce to result string, e.g. comma seperated list
         auto result = std::accumulate(
             std::begin(titles),
             std::end(titles),
@@ -56,7 +77,49 @@ namespace Cpp20RangesRealworldExamples
         std::println("Result: {}", result);
     }
 
-    static void example_02_binaryToDecimalConversion()
+    void example_01_filterMapReduce_02()
+    {
+        // demonstrating 'Filter-Map-Reduce' Pattern
+        auto titles = books
+            | std::ranges::views::filter([](auto&& b) { return b.m_year >= 1990; })  // filter books which appeared 1990 or later
+            | std::ranges::views::transform(&Book::m_title);                         // map to book title
+
+        // reduce to result string using std::ranges::fold_left
+        auto result = std::ranges::fold_left(
+            titles,
+            std::string{},
+            [](std::string s, const std::string& title) {
+                if (!s.empty()) {
+                    s += ", ";
+                }
+                s += title;
+                return s;
+            }
+        );
+
+        std::println("Result: {}", result);
+    }
+
+    void example_01_filterMapReduce_03()
+    {
+        // demonstrating 'Filter-Map-Reduce' Pattern in one step
+        auto titles = books
+            | std::ranges::views::filter([](auto&& b) { return b.m_year >= 1990; })  // filter books which appeared 1990 or later
+            | std::ranges::views::transform(&Book::m_title)                          // map to book title
+            | std::views::join_with(std::string_view{ ", " })
+            | std::ranges::to<std::string>();
+
+        std::println("Result: {}", titles);
+    }
+    
+    void example_01_filterMapReduce()
+    {
+        example_01_filterMapReduce_01();
+        example_01_filterMapReduce_02();
+        example_01_filterMapReduce_03();
+    }
+
+    void example_02_binaryToDecimalConversion()
     {
         auto digits = std::vector<uint8_t>{ 1, 1, 1, 0 };
 
@@ -85,25 +148,9 @@ namespace Cpp20RangesRealworldExamples
 
 void ranges_examples_real_world()
 {
-    using namespace Cpp20RangesRealworldExamples;
-
     example_01_filterMapReduce();
-    example_02_binaryToDecimalConversion();
+ //   example_02_binaryToDecimalConversion();
 }
-
-// ===========================================================================
-// End-of-File
-// ===========================================================================
-
-
-
-
-
-
-
-
-
-
 
 // ===========================================================================
 // End-of-File
