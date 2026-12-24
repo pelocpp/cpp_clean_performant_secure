@@ -1,8 +1,6 @@
 # Die Bibliothek `std::ranges` im Überblick
 
-[Zurück &bdquo;*Clean Code*&rdquo;](../Clean_Code/Readme_Clean_Code.md)
-
-[Zurück &bdquo;*Performanz und Optimierung*&rdquo;](../Performance_Optimization/Readme_Performance_Optimization.md)
+[Zurück](Readme_Ranges.md)
 
 ---
 
@@ -35,7 +33,7 @@
 
 #### Quellcode
 
-[*Ranges.cpp*](Ranges.cpp)<br />
+[*Ranges_01_Overview.cpp*](Ranges_01_Overview.cpp)<br />
 
 ---
 
@@ -1341,7 +1339,6 @@ hand-written : checksum: 3333333366666666
 Elapsed time: 62 milliseconds.
 ```
 
-
 ---
 
 ## Literatur <a name="link22"></a>
@@ -1362,9 +1359,8 @@ Ebenfalls lesenswert ist der Artikel
 
 [C++20 Ranges: The Key Advantage - Algorithm Composition](https://www.cppstories.com/2022/ranges-composition) von Marius Bancila.
 
-
 ---
 
-[Zurück](../Clean_Code/Readme_Clean_Code.md)
+[Zurück](Readme_Ranges.md)
 
 ---
