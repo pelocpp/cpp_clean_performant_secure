@@ -1,7 +1,8 @@
 // ===========================================================================
-// Ranges_Examples_Real_World.cpp
+// Ranges_04_Examples_Real_World.cpp
 // ===========================================================================
 
+#include <cstddef>
 #include <list>
 #include <numeric>
 #include <print>
@@ -14,23 +15,6 @@
 #include <ranges>
 #include <string>
 #include <utility>
-#include <vector>
-#include <algorithm>
-#include <cctype>
-#include <cstddef>
-#include <cstdlib>
-#include <list>
-#include <map>
-#include <format>
-#include <numeric>
-#include <print>
-#include <ranges>
-#include <string>
-#include <string_view>
-#include <unordered_map>
-#include <variant>
-#include <vector>
-
 
 namespace
 {
@@ -119,9 +103,9 @@ namespace
         example_01_filterMapReduce_03();
     }
 
-    void example_02_binaryToDecimalConversion()
+    void xxxx()
     {
-        auto digits = std::vector<uint8_t>{ 1, 1, 1, 0 };
+        auto digits = std::vector<std::uint8_t>{ 1, 1, 1, 0 };
 
         // [0, 1, 2, 3, 4, 5, 6, 7, ...]
         auto rangeInts = std::ranges::views::iota(0, std::ranges::distance(digits));
@@ -144,12 +128,46 @@ namespace
 
         std::println("Value: {}", value);
     }
+
+    int binaryToDecimal(const std::vector<std::uint8_t>& digits) {
+
+        std::println("> Input:          {}", digits);
+
+        // reverse the digits, so that the first one belongs to 2^0
+        auto reversed = digits | std::views::reverse;
+        std::println("> Input reversed: {}", reversed);
+
+        // generate the exponents 0, 1, 2, 3, 4, 5, 6, 7, ...
+        auto exponents = std::views::iota(0, static_cast<int>(digits.size()));
+        std::println("> Exponents :     {}", exponents);
+
+        // turn the exponents into powers of two: 1, 2, 4, 8, 16, 32, 64, 128, ...
+        auto powers = exponents
+            | std::views::transform([](int e) { return 1 << e; });
+        std::println("> Powers of 2:    {}", powers);
+
+        // multiply element by element ...
+        auto products = std::views::zip_transform(std::multiplies{}, reversed, powers);
+        std::println("> Multiplies:     {}", products);
+
+        //    ... and add up the products
+        return std::ranges::fold_left(products, 0, std::plus{});
+    }
+
+    void example_02_binaryToDecimalConversion()
+    {
+        const std::vector<std::uint8_t> binary{ 1, 1, 1, 0 };
+        std::println("Binary values:    {}", binary);
+
+        auto decimal{ binaryToDecimal(binary) };
+        std::println("Decimal: {}", decimal);
+    }
 }
 
 void ranges_examples_real_world()
 {
-    example_01_filterMapReduce();
- //   example_02_binaryToDecimalConversion();
+  //  example_01_filterMapReduce();
+    example_02_binaryToDecimalConversion();
 }
 
 // ===========================================================================

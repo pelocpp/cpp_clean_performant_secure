@@ -86,11 +86,8 @@ Um die nachfolgenden Erläuterungen an einem Beispiel festzumachen, wollen wir d
   * Generieren Sie den Bereich `[0, 1, 2, 3]` mithilfe von `std::views::iota`.
   * Verwenden Sie `std::views::transform` und den Shift-Operator, um `[0, 1, 2, 3]` in
     <code>[2<sup>0</sup>, 2<sup>1</sup>, 2<sup>2</sup>, 2<sup>3</sup>]</code> umzuwandeln.
-  * Verwenden Sie nun `std::views::inner_product`, um den umgekehrten Binärbereich `[0, 1, 1, 1]` mit
-    den Zweierpotenzen `[1, 2, 4, 8]` zu multiplizieren und zusammenzufassen.
-
-*Hinweis*: Auch in diesem Beispiel sind nicht alle *Views* im C++&ndash;Standard vorhanden.
-Für die Ansicht `std::views::inner_product` gibt es alternativ den STL-Algorithmus `std::inner_product`!
+  * Verwenden Sie nun `std::views::zip_transform`, um den umgekehrten Binärbereich `[0, 1, 1, 1]` mit
+    den Zweierpotenzen `[1, 2, 4, 8]` zu multiplizieren und `std::ranges::fold_left`, um deren Summe zu berechnen.
 
 ---
 

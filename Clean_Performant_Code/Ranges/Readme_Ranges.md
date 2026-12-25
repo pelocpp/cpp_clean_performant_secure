@@ -16,9 +16,9 @@
 
 ## [Ansichten im Detail: Erläuterungen und Beispiele](Readme_02_View_in_Detail.md)
 
-## [Einige einführende Beispiele](Readme_03_Examples_Conceptual.md)
+## [Einführende Beispiele](Readme_03_Examples_Conceptual.md)
 
-## [Einige &ldquo;Real-World&rdquo;-Aufgaben](Readme_04_Examples_Real_World.md)
+## [&ldquo;Real-World&rdquo;-Aufgaben](Readme_04_Examples_Real_World.md)
 
 ---
 
