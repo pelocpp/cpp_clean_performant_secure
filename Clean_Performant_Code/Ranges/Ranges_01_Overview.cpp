@@ -788,101 +788,6 @@ namespace {
     }
 
     // =======================================================================
-    // example with std::variant: filtering of elements of a specific type
-
-    void ranges_example_variant_01()
-    {
-        std::vector<std::variant<int, std::string>> mixedData = { 
-            1, 2, "three", 4, "five", "six" 
-        };
-
-        auto someVariants = mixedData
-            | std::views::filter([](const auto& var) { return std::holds_alternative<std::string>(var); }
-        );
-        
-        // someVariants is a (limited) range of std::variant<int, std::string> elements, 
-        // so std::println doesn't work
-        for (const auto& str : someVariants) {
-            std::print("{} ", std::get<std::string>(str));
-        }
-        std::println();
-    }
-
-    void ranges_example_variant_02()
-    {
-        std::vector<std::variant<int, std::string>> mixedData = {
-            1, 2, "three", 4, "five", "six"
-        };
-
-        auto stringValues = mixedData
-            | std::views::filter([](const auto& var) { return std::holds_alternative<std::string>(var); })
-            | std::views::transform([](const auto& var) -> const std::string& { return std::get<std::string>(var); });
-
-        std::println("{} ", stringValues);
-    }
-
-    void ranges_example_variant()
-    {
-        ranges_example_variant_01();
-        ranges_example_variant_02();
-    }
-
-    // =======================================================================
-    // example with std::map: mapping elements to another type
-
-    void ranges_example_unordered_map()
-    {
-        std::vector<int> numbers{ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 };
-
-        std::unordered_map<int, std::string> map {
-            { 1, "one"   },
-            { 2, "two"   },
-            { 3, "three" },
-            { 4, "four"  },
-            { 5, "five"  }
-        };
-
-        auto result = numbers
-            | std::views::filter([](auto n) { return n <= 5; })
-            | std::views::transform([&](auto n) { return map[n]; });
-
-        std::println("{} ", result);
-    }
-    
-    // =======================================================================
-    // example: trimming a string to alpha characters and converting
-    //          the remainder to lower case letters
-
-    void ranges_example_trim_alpha_tolower()
-    {
-        auto trimToWord = [](const auto& word) {
-
-            auto notIsAlpha = [] (unsigned char ch) {
-                return !std::isalpha(ch);
-            };
-
-            auto toLower = [] (unsigned char ch) {
-                return static_cast<char>(std::tolower(ch));
-            };
-
-            auto view = std::views::all(word)
-                | std::views::drop_while(notIsAlpha)
-                | std::views::reverse
-                | std::views::drop_while(notIsAlpha)
-                | std::views::reverse
-                | std::views::transform(toLower);
-
-            return std::string{ view.begin(), view.end() };
-        };
-
-        std::string word{ "123HELLO456" };
-        std::println("Word: {}", word);
-
-        word = trimToWord(word);
-        std::println("Word: {}", word);
-    }
-
-    // =======================================================================
     // measuring run times:
     // cheap operations on a lot of data, all results are needed;
     // the cost is no longer the predicate, but moving data through memory;
@@ -958,7 +863,7 @@ namespace {
         return sum;
     }
 
-    void ranges_example_measuring_runtimes()
+    void ranges_measuring_runtimes()
     {
         constexpr int start = 1'000'000;
         constexpr int size = 5'000'000;
@@ -1013,30 +918,27 @@ namespace {
 
 void ranges_overview()
 {
-    //comparison_iterators_vs_ranges();
-    //ranges_example_concepts();
-    //ranges_views_and_range_adaptors();
-    //ranges_views_and_range_adaptors_two_similar_notations();
-    //ranges_views_and_pipelines_conceptual_example_classic_style();
-    //ranges_views_and_pipelines_conceptual_example_pipeline_notation();
-    //ranges_views_and_pipelines_real_world_example();
-    //ranges_views_and_pipelines_another_real_world_example();
-    //ranges_range_adaptors();
-    //ranges_range_adaptors_classic();
-    //ranges_writing_view();
-    //ranges_lazy_evaluation();
-    //ranges_eager_evaluation();
-    //ranges_bounded_vs_unbounded_range();
-    //ranges_projections();
-    //ranges_sentinels();
-    //ranges_dangling_iterators();
-    //ranges_keys_view_and_values_view();
-    //ranges_common_view();
-    //ranges_all_of_any_of_none_of();
-    //ranges_example_variant();
-    //ranges_example_unordered_map();
-    //ranges_example_trim_alpha_tolower();
-    //ranges_example_measuring_runtimes();
+    comparison_iterators_vs_ranges();
+    ranges_example_concepts();
+    ranges_views_and_range_adaptors();
+    ranges_views_and_range_adaptors_two_similar_notations();
+    ranges_views_and_pipelines_conceptual_example_classic_style();
+    ranges_views_and_pipelines_conceptual_example_pipeline_notation();
+    ranges_views_and_pipelines_real_world_example();
+    ranges_views_and_pipelines_another_real_world_example();
+    ranges_range_adaptors();
+    ranges_range_adaptors_classic();
+    ranges_writing_view();
+    ranges_lazy_evaluation();
+    ranges_eager_evaluation();
+    ranges_bounded_vs_unbounded_range();
+    ranges_projections();
+    ranges_sentinels();
+    ranges_dangling_iterators();
+    ranges_keys_view_and_values_view();
+    ranges_common_view();
+    ranges_all_of_any_of_none_of();
+    ranges_measuring_runtimes();
 }
 
 // ===========================================================================

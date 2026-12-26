@@ -11,6 +11,7 @@
 #include <ranges>
 #include <sstream>
 #include <string>
+#include <variant>
 #include <vector>
 
 namespace
@@ -234,13 +235,110 @@ namespace
     }
 
     // =======================================================================
+    // example with std::variant: filtering of elements of a specific type
+
+    void example_04_variant_01()
+    {
+        std::vector<std::variant<int, std::string>> mixedData = {
+            1, 2, "three", 4, "five", "six"
+        };
+
+        auto someVariants = mixedData
+            | std::views::filter([](const auto& var) { return std::holds_alternative<std::string>(var); });
+
+        // someVariants is a (limited) range of std::variant<int, std::string> elements, 
+        // so std::println doesn't work
+        for (const auto& str : someVariants) {
+            std::print("{} ", std::get<std::string>(str));
+        }
+        std::println();
+    }
+
+    void example_04_variant_02()
+    {
+        std::vector<std::variant<int, std::string>> mixedData = {
+            1, 2, "three", 4, "five", "six"
+        };
+
+        auto stringValues = mixedData
+            | std::views::filter([](const auto& var) { return std::holds_alternative<std::string>(var); })
+            | std::views::transform([](const auto& var) -> const std::string& { return std::get<std::string>(var); });
+
+        std::println("{} ", stringValues);
+    }
+
+    void example_04_variant()
+    {
+        example_04_variant_01();
+        example_04_variant_02();
+    }
+
+    // =======================================================================
+    // example with std::map: mapping elements to another type
+
+    void example_05_unordered_map()
+    {
+        std::vector<int> numbers{ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 };
+
+        std::unordered_map<int, std::string> map{
+            { 1, "one" },
+            { 2, "two" },
+            { 3, "three" },
+            { 4, "four" },
+            { 5, "five" }
+        };
+
+        auto result = numbers
+            | std::views::filter([](auto n) { return n <= 5; })
+            | std::views::transform([&](auto n) { return map[n]; });
+
+        std::println("{} ", result);
+    }
+
+    // =======================================================================
+    // example: trimming a string to alpha characters and converting
+    //          the remainder to lower case letters
+
+    void example_06_trim_alpha_tolower()
+    {
+        auto trimToWord = [](const auto& word) {
+
+            auto notIsAlpha = [](unsigned char ch) {
+                return !std::isalpha(ch);
+                };
+
+            auto toLower = [](unsigned char ch) {
+                return static_cast<char>(std::tolower(ch));
+                };
+
+            auto view = std::views::all(word)
+                | std::views::drop_while(notIsAlpha)
+                | std::views::reverse
+                | std::views::drop_while(notIsAlpha)
+                | std::views::reverse
+                | std::views::transform(toLower);
+
+            return std::string{ view.begin(), view.end() };
+            };
+
+        std::string word{ "123HELLO456" };
+        std::println("Word: {}", word);
+
+        word = trimToWord(word);
+        std::println("Word: {}", word);
+    }
+
+    // =======================================================================
 }
 
 void ranges_examples_real_world()
 {
-    //example_01_filterMapReduce();
-    //example_02_binaryToDecimalConversion();
+    example_01_filterMapReduce();
+    example_02_binaryToDecimalConversion();
     example_03_csv_files();
+    example_04_variant();
+    example_05_unordered_map();
+    example_06_trim_alpha_tolower();
 }
 
 // ===========================================================================

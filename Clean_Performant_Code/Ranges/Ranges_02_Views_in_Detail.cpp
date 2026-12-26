@@ -602,7 +602,6 @@ void ranges_10_as_rvalue()
     // allowing them to be moved (via std::move) rather than copied;
     // perfect for when you are transferring elements from a temporary or no-longer-needed source into a new container.
 
-
     std::vector<std::string> source = { "Sehr langer String 1", "Sehr langer String 2" };
 
     // Moves the strings from 'source' to 'dest', instead of copying them

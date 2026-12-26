@@ -8,6 +8,121 @@
 
 ---
 
+## `std::variant`-Objekte mit unterschiedlichem Inhalt <a name="link18"></a>
+
+Wir beenden unsere *Ranges*-Betrachtungen mit einigen Beispielen.
+Wir starten mit einem Beispiel zur Klasse `std::variant`:
+Diese benutzen wir, um einen Vektor mit Zahlen und Zeichenfolgen zu erzeugen (`std::variant<int, std::string>`).
+Nun wollen wir die Zeichenfolgen mit `std::views::filter` herausfiltern:
+
+*Beispiel*:
+
+```cpp
+01: std::vector<std::variant<int, std::string>> mixedData = { 
+02:     1, 2, "three", 4, "five", "six" 
+03: };
+04: 
+05: auto someVariants = mixedData
+06:     | std::views::filter([](const auto& var) { return std::holds_alternative<std::string>(var); }
+07: );
+08:         
+09: // someVariants is a (limited) range of std::variant<int, std::string> elements, 
+10: // so std::println doesn't work
+11: for (const auto& str : someVariants) {
+12:     std::print("{} ", std::get<std::string>(str));
+13: }
+14: std::println();
+```
+
+*Ausgabe*:
+
+```
+three five six
+```
+
+---
+
+## `std::unordered_map` und eine Transformation<a name="link19"></a>
+
+Das Transformieren von Elementen eines Bereichs erfordert nicht unbedingt,
+dass der resultierende Bereich Elemente desselben Typs enthält.
+Man kann Elementen Elemente eines anderen Typs zuordnen.
+
+*Beispiel*:
+
+```cpp
+01: std::vector<int> numbers{ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 };
+02: 
+03: std::unordered_map<int, std::string> map {
+04:     { 1, "one"   },
+05:     { 2, "two"   },
+06:     { 3, "three" },
+07:     { 4, "four"  },
+08:     { 5, "five"  }
+09: };
+10: 
+11: auto result = numbers
+12:     | std::views::filter([](auto n) { return n <= 5; })
+13:     | std::views::transform([&](auto n) { return map[n]; });
+14: 
+15: std::println("{} ", result);
+
+```
+
+*Ausgabe*:
+
+```
+["one", "two", "three", "four", "five"]
+```
+
+---
+
+## *Trimming* von Zeichenketten <a name="link20"></a>
+
+In diesem Beispiel betrachen wir Zeichenketten.
+Mit einer Funktion `trimAlphaToLower` wollen wir nicht-alphabetische Zeichen am Anfang und Ende entfernen.
+Also eine Zeichenkette `123Hello456` ist in die Zeichenkette `hello` umzuwandeln.
+
+
+*Beispiel*:
+
+```cpp
+01: auto trimToWord = [](const auto& word) {
+02: 
+03:     auto notIsAlpha = [] (unsigned char ch) {
+04:         return !std::isalpha(ch);
+05:     };
+06: 
+07:     auto toLower = [] (unsigned char ch) {
+08:         return static_cast<char>(std::tolower(ch));
+09:     };
+10: 
+11:     auto view = std::views::all(word)
+12:         | std::views::drop_while(notIsAlpha)
+13:         | std::views::reverse
+14:         | std::views::drop_while(notIsAlpha)
+15:         | std::views::reverse
+16:         | std::views::transform(toLower);
+17: 
+18:     return std::string{ view.begin(), view.end() };
+19: };
+20: 
+21: std::string word{ "123HELLO456" };
+22: std::println("Word: {}", word);
+23: 
+24: word = trimToWord(word);
+25: std::println("Word: {}", word);
+```
+
+*Ausgabe*:
+
+```
+Word: 123HELLO456
+Word: hello
+```
+
+---
+
 ## Das Filter-Map-Reduce Pattern
 
 &bdquo;Filter-Map-Reduce&bdquo; beschreibt ein Pattern, bei dem eine Menge von Daten in einer Abfolge
@@ -116,7 +231,7 @@ Row 3: Anna
 Row 4: Tom
 ```
 
-  * Zerlegene Sie eine CSV-Datei mit diesem Inhalt in einzelne Zeilen und extrahieren Sie jeweils den Namen und den Score-Wert an der dritten Stelle.
+  * Zerlegene Sie eine CSV-Datei mit diesem Inhalt in einzelne Zeilen und extrahieren Sie jeweils den Namen und den Score-Wert (an der dritten Stelle).
   Welcher Person hat den größten Score-Wert?
 
   
