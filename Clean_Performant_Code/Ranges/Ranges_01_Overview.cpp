@@ -5,7 +5,6 @@
 #include "..\\LoggerUtility\\ScopedTimer.h"
 
 #include <algorithm>
-#include <cctype>
 #include <cstddef>
 #include <cstdlib>
 #include <list>

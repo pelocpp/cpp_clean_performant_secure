@@ -2,17 +2,15 @@
 // Ranges_02_Views_in_Detail.cpp // Ranges
 // ===========================================================================
 
+#include <algorithm>
 #include <cstdint>
+#include <functional>
 #include <map>
 #include <numeric>
 #include <print>
 #include <ranges>
-#include <string_view>
-#include <vector>
-#include <algorithm>
-#include <functional>
-#include <ranges>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 

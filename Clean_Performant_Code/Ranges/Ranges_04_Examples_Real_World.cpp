@@ -2,22 +2,21 @@
 // Ranges_04_Examples_Real_World.cpp
 // ===========================================================================
 
+#include <algorithm>
 #include <cstddef>
+#include <functional>
 #include <list>
 #include <numeric>
 #include <print>
 #include <ranges>
-#include <vector>
 #include <sstream>
-#include <vector>
-#include <algorithm>
-#include <functional>
-#include <ranges>
 #include <string>
-#include <utility>
+#include <vector>
 
 namespace
 {
+    // =======================================================================
+
     struct Book
     {
         std::string m_title;
@@ -41,7 +40,7 @@ namespace
             | std::ranges::views::filter([](auto&& b) { return b.m_year >= 1990; })  // filter books which appeared 1990 or later
             | std::ranges::views::transform([](auto&& b) -> const std::string& { return b.m_title; });     // extract book title
 
-        // reduce to result string, e.g. comma seperated list
+        // reduce to result string, e.g. comma separated list
         auto result = std::accumulate(
             std::begin(titles),
             std::end(titles),
@@ -60,6 +59,8 @@ namespace
 
         std::println("Result: {}", result);
     }
+
+    // =======================================================================
 
     void example_01_filterMapReduce_02()
     {
@@ -103,31 +104,7 @@ namespace
         example_01_filterMapReduce_03();
     }
 
-    void xxxx()
-    {
-        auto digits = std::vector<std::uint8_t>{ 1, 1, 1, 0 };
-
-        // [0, 1, 2, 3, 4, 5, 6, 7, ...]
-        auto rangeInts = std::ranges::views::iota(0, std::ranges::distance(digits));
-
-        // [1, 2, 4, 8, 16, 32, 64, 128, ...]
-        auto r_pow = rangeInts | std::ranges::views::transform([](int x) {
-            return 1 << x; }
-        );
-
-        // reverse range
-        auto rangeReverse = digits | std::ranges::views::reverse;
-
-        // only in classical STL-notation possible -  // e.g. 0*1 + 1*2 + 1*4 + 1*8 = 14
-        auto value = std::inner_product(
-            std::begin(rangeReverse),
-            std::end(rangeReverse),
-            std::begin(r_pow),
-            0
-        );
-
-        std::println("Value: {}", value);
-    }
+    // =======================================================================
 
     int binaryToDecimal(const std::vector<std::uint8_t>& digits) {
 
@@ -162,12 +139,108 @@ namespace
         auto decimal{ binaryToDecimal(binary) };
         std::println("Decimal: {}", decimal);
     }
+
+    // =======================================================================
+
+    std::string_view csv =
+        "id,name,score\n"
+        "101,Jack,95\n"
+        "102,Anton,82\n"
+        "103,Clive,91\n"
+        "104,Anna,98\n"
+        "105,Tom,87";
+
+    auto getName = [](auto line) -> std::string_view {
+        auto cols = std::string_view{ line } | std::views::split(',') | std::views::drop(1);
+        return std::string_view{ *cols.begin() };
+        };
+
+    void example_03_csv_files_01()
+    {
+        auto second_column = csv
+            | std::views::split('\n')             // split into lines
+            | std::views::drop(1)                 // skip header row  
+            | std::views::transform(getName)      // extract 2nd column ("name")
+            | std::views::enumerate;              // number the rows
+
+        for (auto&& [row, name] : second_column) {
+            std::println("Row {}: {}", row, name);
+        }
+    }
+
+    void example_03_csv_files_02()
+    {
+        auto second_column = csv
+            | std::views::split('\n')                                             // split into lines
+            | std::views::drop(1)                                                 // skip header row
+            | std::views::transform([](auto line) -> std::string_view {           // extract 2nd column ("name")
+            auto cols = line | std::views::split(',') | std::views::drop(1);
+            return std::string_view(*cols.begin());
+                })
+            | std::views::enumerate;                                              // number the rows
+
+        for (auto&& [row, name] : second_column) {
+            std::println("Row {}: {}", row, name);
+        }
+    }
+
+    // =======================================================================
+
+    struct Student
+    {
+        std::string_view name;   // points into the original text
+        int score{};
+    };
+
+    Student parse(std::string_view line) {
+
+        auto parts = line | std::views::split(',') | std::views::drop(1);   // skip the id
+        auto it = parts.begin();
+
+        // first sub range
+        auto part = *it;
+        std::string_view name{ part.begin(), part.end() };
+
+        // second sub range
+        ++it;
+        part = *it;
+        std::string_view number{ part.begin(), part.end() };
+
+        Student s{ name };
+        std::from_chars(number.data(), number.data() + number.size(), s.score);
+        return s;
+    }
+
+    void example_03_csv_files_03()
+    {
+        auto students = csv
+            | std::views::split('\n')
+            | std::views::transform([](auto parts) { return std::string_view(parts); })
+            | std::views::filter([](std::string_view line) { return !line.empty(); })
+            | std::views::transform(parse)
+            | std::ranges::to<std::vector>();
+
+        auto best = std::ranges::max(students, {}, &Student::score);
+
+        std::println("Best: {} ({})", best.name, best.score);   // Best: Anna (98)
+    }
+
+
+    void example_03_csv_files()
+    {
+        example_03_csv_files_01();
+        example_03_csv_files_02();
+        example_03_csv_files_03();
+    }
+
+    // =======================================================================
 }
 
 void ranges_examples_real_world()
 {
-  //  example_01_filterMapReduce();
-    example_02_binaryToDecimalConversion();
+    //example_01_filterMapReduce();
+    //example_02_binaryToDecimalConversion();
+    example_03_csv_files();
 }
 
 // ===========================================================================

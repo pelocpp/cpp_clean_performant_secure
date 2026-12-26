@@ -3,12 +3,12 @@
 // ===========================================================================
 
 #include <algorithm>
+#include <iomanip>
 #include <iostream>
 #include <numeric>
 #include <print>
 #include <ranges>
 #include <vector>
-#include <iomanip>
 
 namespace Cpp20RangesMiscellaneousExamples
 {

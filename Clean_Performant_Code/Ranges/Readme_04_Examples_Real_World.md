@@ -1,4 +1,4 @@
-# Einige &ldquo;Real-World&rdquo;-Aufgaben
+# Einige &bdquo;Real-World&rdquo;-Beispiele
 
 [Zurück](Readme_Ranges.md)
 
@@ -10,7 +10,7 @@
 
 ## Das Filter-Map-Reduce Pattern
 
-&ldquo;Filter-Map-Reduce&ldquo; beschreibt ein Pattern, bei dem eine Menge von Daten in einer Abfolge
+&bdquo;Filter-Map-Reduce&bdquo; beschreibt ein Pattern, bei dem eine Menge von Daten in einer Abfolge
 von bestimmten Schritten verarbeitet wird. Dabei ist `reduce` eine andere Bezeichnung für `fold`.
 
 Offensichtlich ist die Reihenfolge dabei wichtig:
@@ -35,11 +35,7 @@ Legen Sie eine Reihe von Büchern in einem STL-Container Ihrer Wahl ab.
 Es wäre von Vorteil, wenn einige Bücher vor 1990 und einige andere danach erschienen sind.
 Setzen Sie das Pattern an Hand folgender Fragestellung um:
 
-Wie lauten die Titel aller Bücher, die nach 1990 erschienen sind?
-
-*Bemerkung*: Wenn Sie alle im C++&ndash;20 Standard verfügbaren *Views* studieren, werden Sie die Beobachtung machen,
-dass eine *fold*-Ansicht nicht vorhanden ist. Sie haben hier keine andere Wahl, als zum STL-Algorithmus
-`std::accumulate` zu wechseln und damit den Themenkreis der &ldquo;*Ranges*&rdquo;-Bibliothek zu verlassen!  
+&bdquo;Wie lauten die Titel aller Bücher, die nach 1990 erschienen sind?&rdquo;
 
 *Beispiel*:
 
@@ -53,15 +49,15 @@ struct Book {
 };
 
 std::list<Book> books {
-        {"C", "Dennis Ritchie", 1972, 11.99 } ,
-        {"Java", "James Gosling", 1995, 19.99 },
-        {"C++", "Bjarne Stroustrup", 1985, 20.00 },
-        {"C#", "Anders Hejlsberg", 2000, 29.99 }
+    {"C", "Dennis Ritchie", 1972, 11.99 } ,
+    {"Java", "James Gosling", 1995, 19.99 },
+    {"C++", "Bjarne Stroustrup", 1985, 20.00 },
+    {"C#", "Anders Hejlsberg", 2000, 29.99 }
 };
 
 // your implementation ...
 
-std::cout << result << std::endl;
+std::println("Result: {}", result);
 ```
 
 *Ausgabe*:
@@ -75,7 +71,7 @@ Java, C#
 ## Konvertierung Binär nach Dezimal
 
 Die Konvertierung einer binären Zahl in ihre dezimale Darstellung 
-kann man auch mit der &ldquo;*Ranges*&rdquo;-Bibliothek in C++ 20 lösen &ndash;
+kann man auch mit der &bdquo;*Ranges*&rdquo;-Bibliothek in C++ 20 lösen &ndash;
 wenngleich der Lerneffekt hier im Vordergrund steht.
 
 Wir legen zu Grunde, dass die Ziffern der Binärdarstellung in einem Bereich vorliegen.
@@ -91,15 +87,56 @@ Um die nachfolgenden Erläuterungen an einem Beispiel festzumachen, wollen wir d
 
 ---
 
+## CSV-Dateien (*Comma-Separated Values*) 
+
+CSV-Dateien (*Comma-Separated Values*) sind eine einfache Textdateien für Tabellendaten,
+in der Datensätze zeilenweise stehen und Spalten durch Trennzeichen wie ein Komma (`,`) voneinander abgegrenzt sind,
+zum Beispiel
+
+```
+id,name,score
+101,Jack,95
+102,Anton,82
+103,Clive,91
+104,Anna,98
+105,Tom,87
+```
+
+  * Zerlegene Sie eine CSV-Datei mit diesem Inhalt in einzelne Zeilen und extrahieren Sie den Namen.
+  Als Ausgabe ist eine nummerierte Liste mit den Namen auszugeben:
+
+  
+*Ausgabe*:
+
+```
+Row 0: Jack
+Row 1: Anton
+Row 2: Clive
+Row 3: Anna
+Row 4: Tom
+```
+
+  * Zerlegene Sie eine CSV-Datei mit diesem Inhalt in einzelne Zeilen und extrahieren Sie jeweils den Namen und den Score-Wert an der dritten Stelle.
+  Welcher Person hat den größten Score-Wert?
+
+  
+*Ausgabe*:
+
+```
+Best: Anna (98)
+```
+
+---
+
 ## Literaturhinweise
 
 Gute Beispiele zu Ranges und Views findet man unter
 
-&ldquo;[Range-v3 practical examples](https://www.walletfox.com/course/examples_range_v3.php/)&rdquo;
+&bdquo;[Range-v3 practical examples](https://www.walletfox.com/course/examples_range_v3.php/)&rdquo;
 
 und unter
 
-&ldquo;[A little bit of code &ndash; C++20 Ranges](https://itnext.io/a-little-bit-of-code-c-20-ranges-c6a6f7eae401/)&rdquo;
+&bdquo;[A little bit of code &ndash; C++20 Ranges](https://itnext.io/a-little-bit-of-code-c-20-ranges-c6a6f7eae401/)&rdquo;
 
 ---
 
