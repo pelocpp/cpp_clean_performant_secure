@@ -3,6 +3,7 @@
 // ===========================================================================
 
 #include <algorithm>
+#include <array>
 #include <iomanip>
 #include <iostream>
 #include <numeric>
@@ -10,11 +11,7 @@
 #include <ranges>
 #include <vector>
 
-namespace Cpp20RangesMiscellaneousExamples
-{
-    auto printElem = [](auto n) { std::print("{} ", n); };
-
-    auto printElemNewLine = [](auto n) { std::println("{} ", n); };
+namespace {
 
     // print the all the elements of a range 
     void example_01()
@@ -83,87 +80,7 @@ namespace Cpp20RangesMiscellaneousExamples
         std::println("{}", view);
     }
 
-    // print all Roman numerals from 1 to 50
-    std::string toRoman(int value)
-    {
-        std::vector<std::pair<int, std::string_view>> romans
-        {
-            { 1000, "M" },
-            { 900, "CM" },
-            { 500, "D" },
-            { 400, "CD" },
-            { 100, "C" },
-            { 90, "XC" },
-            { 50, "L" },
-            { 40, "XL" },
-            { 10, "X" },
-            { 9, "IX" },
-            { 5, "V" },
-            { 4, "IV" },
-            { 1, "I" }
-        };
-
-        std::string result{};
-
-        for (auto const& [decimal, roman] : romans)
-        {
-            while (value >= decimal)
-            {
-                result += roman;
-                value -= decimal;
-            }
-        }
-
-        return result;
-    }
-
-    void example_07()
-    {
-        auto view = std::views::iota(1, 51)
-            | std::views::transform([](auto i) { return toRoman(i); });
-
-        //std::ranges::for_each(range, printElemNewLine);
-        std::println("{}", view);
-    }
-
-    // print the Roman numerals of the last three numbers divisible by 7 in the range [1, 50], in reverse order
-    void example_08()
-    {
-        auto view = std::views::iota(1, 22)
-            | std::views::filter([](auto i) { return i % 7 == 0; })
-            | std::views::transform([](auto i) { return toRoman(i); })
-            | std::views::reverse
-            | std::views::take(3);
-
-        //std::ranges::for_each(range, printElemNewLine);
-        std::println("{}", view);
-    }
-
     // =======================================================================
-
-    // count the number of words (delimited by space) in a text
-    auto sizeOfRange(auto&& r)
-    {
-        size_t result{};
-
-        if constexpr (std::ranges::sized_range<decltype(r)>) {
-            result = std::ranges::size(r);
-        }
-        else {
-            result = std::distance(r.begin(), r.end());
-        }
-
-        return result;
-    }
-
-    void example_strings_01()
-    {
-        std::string text{ "The quick brown fox jumps over the lazy dog" };
-
-        auto words{ text | std::views::split(' ') };
-        size_t num{ sizeOfRange(words) };
-        std::cout << num << " words.";
-    }
 
     auto toVector(auto&& r)
     {
@@ -287,31 +204,21 @@ namespace Cpp20RangesMiscellaneousExamples
 
 void ranges_03_examples_conceptual()
 {
-    using namespace Cpp20RangesMiscellaneousExamples;
-
     //example_01();
     //example_02();
     //example_03();
     //example_04();
     //example_05();
     //example_06();
-    //example_07();
+
     //example_08();
 
-    //example_strings_01();
-    //std::println();
     //example_strings_02();
-    //std::println();
     //example_strings_02a();
-    //std::println();
     //example_strings_02b();
-    //std::println();
     //example_strings_03();
-    //std::println();
     //example_strings_03a();
-    //std::println();
     //example_strings_04();
-    //std::println();
 }
 
 // ===========================================================================

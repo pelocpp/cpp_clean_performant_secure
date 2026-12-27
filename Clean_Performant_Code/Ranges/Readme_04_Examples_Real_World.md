@@ -6,11 +6,25 @@
 
 ---
 
+## Inhalt
+
+  * [`std::variant`-Objekte mit unterschiedlichem Inhalt](#link1)
+  * [`std::unordered_map` und eine Transformation](#link2)
+  * [*Trimming* von Zeichenketten](#link3)
+  * [Das Filter-Map-Reduce Pattern](#link4)
+  * [Konvertierung Binär nach Dezimal](#link5)
+  * [CSV-Dateien (*Comma-Separated Values*)](#link6)
+  * [Anzahl der Teilzeichenketten einer Zeichenkette](#link7)
+  * [Umwandlung ganzer Zahlen in eine römische Zahl](#link8)
+  * [Literaturhinweise](#link9)
+
+---
+
 [Quellcode](Ranges_04_Examples_Real_World.cpp)
 
 ---
 
-## `std::variant`-Objekte mit unterschiedlichem Inhalt <a name="link18"></a>
+## `std::variant`-Objekte mit unterschiedlichem Inhalt <a name="link1"></a>
 
 Wir beenden unsere *Ranges*-Betrachtungen mit einigen Beispielen.
 Wir starten mit einem Beispiel zur Klasse `std::variant`:
@@ -44,7 +58,7 @@ three five six
 
 ---
 
-## `std::unordered_map` und eine Transformation<a name="link19"></a>
+## `std::unordered_map` und eine Transformation <a name="link2"></a>
 
 Das Transformieren von Elementen eines Bereichs erfordert nicht unbedingt,
 dass der resultierende Bereich Elemente desselben Typs enthält.
@@ -79,7 +93,7 @@ Man kann Elementen Elemente eines anderen Typs zuordnen.
 
 ---
 
-## *Trimming* von Zeichenketten <a name="link20"></a>
+## *Trimming* von Zeichenketten <a name="link3"></a>
 
 In diesem Beispiel betrachen wir Zeichenketten.
 Mit einer Funktion `trimAlphaToLower` wollen wir nicht-alphabetische Zeichen am Anfang und Ende entfernen.
@@ -125,7 +139,7 @@ Word: hello
 
 ---
 
-## Das Filter-Map-Reduce Pattern
+## Das Filter-Map-Reduce Pattern <a name="link4"></a>
 
 &bdquo;Filter-Map-Reduce&bdquo; beschreibt ein Pattern, bei dem eine Menge von Daten in einer Abfolge
 von bestimmten Schritten verarbeitet wird. Dabei ist `reduce` eine andere Bezeichnung für `fold`.
@@ -185,7 +199,7 @@ Java, C#
 
 ---
 
-## Konvertierung Binär nach Dezimal
+## Konvertierung Binär nach Dezimal <a name="link6"></a>
 
 Die Konvertierung einer binären Zahl in ihre dezimale Darstellung 
 kann man auch mit der &bdquo;*Ranges*&rdquo;-Bibliothek in C++ 20 lösen &ndash;
@@ -204,7 +218,7 @@ Um die nachfolgenden Erläuterungen an einem Beispiel festzumachen, wollen wir d
 
 ---
 
-## CSV-Dateien (*Comma-Separated Values*) 
+## CSV-Dateien (*Comma-Separated Values*)  <a name="link"></a>
 
 CSV-Dateien (*Comma-Separated Values*) sind eine einfache Textdateien für Tabellendaten,
 in der Datensätze zeilenweise stehen und Spalten durch Trennzeichen wie ein Komma (`,`) voneinander abgegrenzt sind,
@@ -245,7 +259,28 @@ Best: Anna (98)
 
 ---
 
-## Literaturhinweise
+## Anzahl der Teilzeichenketten einer Zeichenkette <a name="link7"></a>
+
+Bestimmen Sie die Anzahl der Teilzeichenketten (Wörter) in einer Zeichenkette.
+
+```cpp
+std::string_view text{ "The quick brown fox jumps over the lazy dog" };
+
+// your implementation ...
+
+std::println("{}", count);
+```
+
+---
+
+## Umwandlung ganzer Zahlen in eine römische Zahl <a name="link8"></a>
+
+Schreiben Sie eine Funktion `toRoman`, die eine ganze Zahl (`int value`) mit einem *Greedy-Algorithmus* (gierigen Algorithmus) in eine römische Zahl umwandelt.
+
+
+---
+
+## Literaturhinweise <a name="link9"></a>
 
 Gute Beispiele zu Ranges und Views findet man unter
 

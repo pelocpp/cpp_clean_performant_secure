@@ -8,32 +8,27 @@
 
 ## Inhalt
 
-  * [Allgemeines](#link)
-  * [Was ist ein *Range*](#link)
-  * [*Ranges* versus traditionelle Iteratoren im Vergleich](#link)
-  * [Ranges und Concepts (Bereiche und Konzepte)](#link)
-  * [Bereichsadaptoren (*Range Adaptors*) und Ansichten (*Views*)](#link)
-  * [Alternative Syntax für Ansichten](#link)
-  * [Pipelines von Bereichen und Ansichten](#link)
-  * [Ansichten können auf einen Bereich auch schreibend zugreifen](#link)
-  * [*Lazy Evaluation* (*Lazy* Auswertung)](#link)
-  * [*Eager Evaluation* (*Gierige* Auswertung)](#link)
-  * [Begrenzte vs. unbegrenzte (unendliche) Ranges](#link10)
+  * [Allgemeines](#link1)
+  * [Was ist ein *Range*](#link2)
+  * [*Ranges* versus traditionelle Iteratoren im Vergleich](#link3)
+  * [Ranges und Concepts (Bereiche und Konzepte)](#link4)
+  * [Bereichsadaptoren (*Range Adaptors*) und Ansichten (*Views*)](#link5)
+  * [Alternative Syntax für Ansichten](#link6)
+  * [Pipelines von Bereichen und Ansichten](#link7)
+  * [Ansichten können auf einen Bereich auch schreibend zugreifen](#link8)
+  * [*Lazy Evaluation* (*Lazy* Auswertung)](#link9)
+  * [*Eager Evaluation* (*Gierige* Auswertung)](#link10)
+  * [Begrenzte vs. unbegrenzte (unendliche) Ranges](#link11)
   * [Projektionen (*Projections*)](#link12)
   * [Sentinels](#link13)
   * [*Dangling Iterators* / *Borrowed Iterators* ](#link14)
   * [`std::map`: Views für Schlüssel und Werte von Assoziativ-Containern](#link15)
   * [`std::views::common`](#link16)
   * [Das Trio `std::all_of`, `std::any_of` und `std::none_of`](#link17)
-  * [Erstes Beispiel: `std::variant`](#link18)
-  * [Zweites Beispiel: `std::unordered_map`](#link19)
-  * [Drittes Beispiel: *Trimming* von Zeichenketten](#link20)
-  * [Viertes Beispiel: Ein Zeitvergleich](#link21)
-  * [Literatur](#link22)
+  * [Viertes Beispiel: Ein Zeitvergleich](#link18)
+  * [Literatur](#link19)
 
 ---
-
-#### Quellcode
 
 [*Ranges_01_Overview.cpp*](Ranges_01_Overview.cpp)<br />
 
@@ -87,7 +82,7 @@ Die Datentypen der `std::ranges`-Bibliothek liegen im Namensraum `std::ranges`.
 
 ---
 
-## *Ranges* versus traditionelle Iteratoren im Vergleich <a name="link3"></a>
+## *Ranges* versus traditionelle Iteratoren im Vergleich  <a name="link3"></a>
 
 Traditionelle STL-Algorithmen verwenden Iteratorenpaare zur Bezeichnung von Bereichen.
 
@@ -169,7 +164,7 @@ Dieses Mal finden wir die Zeilennummer 20 und die korrekte Zuordnung zur Quellda
 
 ---
 
-## Bereichsadaptoren (*Range Adaptors*) und Ansichten (*Views*) <a name="link"></a>
+## Bereichsadaptoren (*Range Adaptors*) und Ansichten (*Views*) <a name="link5"></a>
 
 Um mit Bereichen (*Ranges*) zu arbeiten, führt die Ranges Bibliothek das Konzept der &bdquo;Views&rdquo; (Ansichten) ein.
 &bdquo;Views&rdquo; sind so genannte *Lightweight Ranges* (*leichtgewichtige Bereiche*),
@@ -227,7 +222,7 @@ während der Operator `*` den Zugriff auf die jeweiligen Werte ermöglicht.
 
 ---
 
-## Alternative Syntax für Ansichten <a name="link"></a>
+## Alternative Syntax für Ansichten <a name="link6"></a>
 
 Es gibt eine alternative Syntax für den Aufruf von Range-Adaptoren,
 die auf einem als einzelnes Argument übergebenen Range operieren:
@@ -315,7 +310,7 @@ da es lesbarer ist, sich verketten lässt und unter der Haube oft effizientere T
 
 ---
 
-## Pipelines von Bereichen und Ansichten <a name="link"></a>
+## Pipelines von Bereichen und Ansichten <a name="link7"></a>
 
 Da es sich bei einer Ansicht um einen Bereich handelt,
 kann man eine Ansicht als Argument für eine andere Ansicht verwenden,
@@ -489,7 +484,7 @@ Ausgabe:
 
 ---
 
-## *Lazy Evaluation* (*Lazy* Auswertung) <a name="link8"></a>
+## *Lazy Evaluation* (*Lazy* Auswertung) <a name="link9"></a>
 
 Wir halten in Bezug auf Ansichten fest:
 
@@ -568,7 +563,7 @@ Ein weiteres Beispiel zur Berechnung von Primzahlen:
 
 ---
 
-## *Eager Evaluation* (*Gierige* Auswertung) <a name="link9"></a>
+## *Eager Evaluation* (*Gierige* Auswertung) <a name="link10"></a>
 
 Ab C++ 23 gibt es mit `std::ranges::to` eine einfache Möglichkeit,
 dass eine View *gierig* ausgewertet wird und das Ergebnis in einem Container gespeichert wird.
@@ -615,7 +610,7 @@ HELLO WORLD
 
 ---
 
-## Begrenzte vs. unbegrenzte (unendliche) Ranges <a name="link10"></a>
+## Begrenzte vs. unbegrenzte (unendliche) Ranges <a name="link11"></a>
 
 `std::views::iota` kann als eine *Range-Factory* angesehen werden,
 die eine Sequenz von Elementen generiert, indem sie einen Anfangswert wiederholt inkrementiert.
@@ -870,7 +865,7 @@ H e l l o ,   W o r l d !
 
 ---
 
-## *Dangling Iterators* / *Borrowed Iterators*  <a name="link14"></a>
+## *Dangling Iterators* / *Borrowed Iterators* <a name="link14"></a>
 
 Wenn man einen temporären Bereich an einen Algorithmus übergibt, der einen Iterator zurückgibt,
 ist der zurückgegebene Iterator am Ende der Anweisung ungültig, da der Bereich in der Zwischenzeit zerstört worden ist.
@@ -1055,8 +1050,6 @@ Sum: 30
   erfordert `std::any_of` mindestens ein Argument und gibt für einen leeren Bereich *false* zurück,
   siehe dazu auch die nachfolgende Tabelle.
 
-
-
 <table>
  <thead>
    <tr>
@@ -1123,7 +1116,7 @@ all_of:  true
 
 ---
 
-## Viertes Beispiel: Ein Zeitvergleich <a name="link21"></a>
+## Viertes Beispiel: Ein Zeitvergleich <a name="link18"></a>
 
 Wann kann man bei Verwendung der *ranges*-Bibliothek Zeit einsparen?
 Zum Beispiel bei der Vermeidung von Zwischenspeichern, wenn der Arbeitsaufwand pro Element gering ist.
@@ -1228,7 +1221,7 @@ Elapsed time: 62 milliseconds.
 
 ---
 
-## Literatur <a name="link22"></a>
+## Literatur  <a name="link19"></a>
 
 Die Beispiele und Anregungen dieses Abschnitts wurden sehr stark inspiriert von dem Aufsatz
 [&bdquo;C++ 20 Ranges. Practical examples&rdquo;](https://indico.gsi.de/event/19561/contributions/78837/attachments/46921/67160/cpp_ranges.pdf)

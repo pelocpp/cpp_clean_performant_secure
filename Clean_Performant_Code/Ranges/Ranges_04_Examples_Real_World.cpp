@@ -329,16 +329,86 @@ namespace
     }
 
     // =======================================================================
+    // example: Determine the number of substrings (words) in a string
+    
+    void ranges_example_07_number_of_substrings_in_a_string()
+    {
+        std::string_view text{ "The quick brown fox jumps over the lazy dog" };
+
+        auto words = text
+            | std::views::split(' ')
+            | std::views::filter([](auto&& part) { return !std::ranges::empty(part); });
+
+        auto count = static_cast<std::size_t>(std::ranges::distance(words));
+
+        std::println("{}", count);
+    }
+        
+    // =======================================================================
+    // print all Roman numerals from 1 to 50
+
+    std::string toRoman(int value)
+    {
+        static constexpr std::array<std::pair<int, std::string_view>, 13> romans
+        {{
+            { 1000, "M" },
+            { 900, "CM" },
+            { 500, "D" },
+            { 400, "CD" },
+            { 100, "C" },
+            { 90, "XC" },
+            { 50, "L" },
+            { 40, "XL" },
+            { 10, "X" },
+            { 9, "IX" },
+            { 5, "V" },
+            { 4, "IV" },
+            { 1, "I" }
+        }};
+
+        std::string result{};
+
+        for (auto const& [decimal, roman] : romans)
+        {
+            while (value >= decimal)
+            {
+                result += roman;
+                value -= decimal;
+            }
+        }
+
+        return result;
+    }
+
+    void ranges_example_08_roman_numbers()
+    {
+        using namespace std::string_view_literals;
+
+        auto view = std::views::iota(1, 51)
+            | std::views::transform([](auto i) { return toRoman(i); });
+
+       std::println("{}", view);
+
+       auto formatted = view
+           | std::views::transform([](std::string_view s) { return std::format("{:?}", s); })
+           | std::views::join_with(",\n"sv)
+           | std::ranges::to<std::string>();
+
+       std::println("[\n{}\n]", formatted);
+    }
+
 }
 
 void ranges_04_examples_real_world()
 {
-     ranges_example_01_filterMapReduce();
-     ranges_example_02_binaryToDecimalConversion();
-     ranges_example_03_csv_files();
-     ranges_example_04_variant();
-     ranges_example_05_unordered_map();
-     ranges_example_06_trim_alpha_tolower();
+     //ranges_example_01_filterMapReduce();
+     //ranges_example_02_binaryToDecimalConversion();
+     //ranges_example_03_csv_files();
+     //ranges_example_04_variant();
+     //ranges_example_05_unordered_map();
+     //ranges_example_06_trim_alpha_tolower();
+     //ranges_example_07_number_of_substrings_in_a_string();
+     ranges_example_08_roman_numbers();
 }
 
 // ===========================================================================

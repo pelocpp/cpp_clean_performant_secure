@@ -112,107 +112,7 @@ Damit zum ersten Beispiel:
 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20
 ```
 
-##### Beispiel 7: Alle römischen Ziffern von 1 bis 50 ausgeben
-
-```cpp
-01: std::string toRoman(int value)
-02: {
-03:     std::vector<std::pair<int, std::string_view>> romans
-04:     {
-05:         { 1000, "M" },
-06:         { 900, "CM" },
-07:         { 500, "D" },
-08:         { 400, "CD" },
-09:         { 100, "C" },
-10:         { 90, "XC" },
-11:         { 50, "L" },
-12:         { 40, "XL" },
-13:         { 10, "X" },
-14:         { 9, "IX" },
-15:         { 5, "V" },
-16:         { 4, "IV" },
-17:         { 1, "I" }
-18:     };
-19: 
-20:     std::string result{};
-21: 
-22:     for (auto const& [decimal, roman] : romans)
-23:     {
-24:         while (value >= decimal)
-25:         {
-26:             result += roman;
-27:             value -= decimal;
-28:         }
-29:     }
-30: 
-31:     return result;
-32: }
-33: 
-34: void example()
-35: {
-36:     auto range = std::views::iota(1, 51)
-37:         | std::views::transform([](auto i) { return toRoman(i); });
-38: 
-39:     std::ranges::for_each(range, printElemNL);
-40: }
-```
-
-*Ausgabe*:
-
-```
-I
-II
-III
-IV
-V
-VI
-VII
-VIII
-IX
-X
-XI
-XII
-XIII
-XIV
-XV
-XVI
-XVII
-XVIII
-XIX
-XX
-XXI
-XXII
-XXIII
-XXIV
-XXV
-XXVI
-XXVII
-XXVIII
-XXIX
-XXX
-XXXI
-XXXII
-XXXIII
-XXXIV
-XXXV
-XXXVI
-XXXVII
-XXXVIII
-XXXIX
-XL
-XLI
-XLII
-XLIII
-XLIV
-XLV
-XLVI
-XLVII
-XLVIII
-XLIX
-L
-```
-
-##### Beispiel 8: Ausgabe der letzten drei durch 7 teilbaren Zahlen im Bereich [1, 50] als römische Ziffern in umgekehrter Reihenfolge ausgeben
+##### Beispiel 7: Ausgabe der letzten drei durch 7 teilbaren Zahlen im Bereich [1, 50] als römische Ziffern in umgekehrter Reihenfolge ausgeben
 
 ```cpp
 01: auto range = std::views::iota(1, 22)
@@ -234,43 +134,7 @@ VII
 
 ### Beispiele mit Zeichenketten
 
-##### Beispiel 1: Anzahl der Teilzeichenketten (Wörter) in einer Zeichenkette bestimmen
-
-```cpp
-01: std::string text { "The quick brown fox jumps over the lazy dog" };
-02: auto words{ text | std::views::split(' ') };
-03: size_t num{ sizeOfRange(words) };
-04: std::cout << num << " words.";
-
-```
-
-*Ausgabe*:
-
-```
-9 words.
-```
-
-Dem interessierten Beobachter wird es nicht entgangen sein, dass in Zeile 3 des letzten Beispiels
-eine undefinierte Funktion `sizeOfRange` verwendet wurde:
-
-```cpp
-01: // count the number of words (delimited by space) in a text
-02: auto sizeOfRange(auto&& r)
-03: {
-04:     size_t result{};
-05: 
-06:     if constexpr (std::ranges::sized_range<decltype(r)>) {
-07:         result = std::ranges::size(r);
-08:     }
-09:     else {
-10:         result = std::distance(r.begin(), r.end());
-11:     }
-12: 
-13:     return result;
-14: }
-```
-
-##### Beispiel 2: Eine Zeichenkette in Teilzeichenketten zerlegen
+##### Beispiel 1: Eine Zeichenkette in Teilzeichenketten zerlegen
 
 Bei diesem Beispiel sollten die Teilzeichenketten durch ein beliebiges Trennzeichen voneinander getrennt sein.
 Das Resultat im Form eines Bereichs kann man entweder traversieren oder aber die Menge der Teilzeichenketten 
@@ -366,7 +230,7 @@ The!!quick!!brown!!fox!!jumps!!over!!the!!lazy!!dog!!
 The??quick??brown??fox??jumps??over??the??lazy??dog??
 ```
 
-##### Beispiel 3: Teilzeichenketten zu einer ganzen Zeichenkette zusammenfügen
+##### Beispiel 2: Teilzeichenketten zu einer ganzen Zeichenkette zusammenfügen
 
 Natürlich gibt es hierfür mehrere Lösungsmöglichkeiten. Wir stellen eine Lösung
 ohne die &ldquo;*Ranges*&rdquo;-Bibliothek vor (sie basiert auf dem STL-Algorithmus `std::accumulate`)
