@@ -199,7 +199,7 @@ Java, C#
 
 ---
 
-## Konvertierung Binär nach Dezimal <a name="link6"></a>
+## Konvertierung Binär nach Dezimal <a name="link5"></a>
 
 Die Konvertierung einer binären Zahl in ihre dezimale Darstellung 
 kann man auch mit der &bdquo;*Ranges*&rdquo;-Bibliothek in C++ 20 lösen &ndash;
@@ -218,7 +218,7 @@ Um die nachfolgenden Erläuterungen an einem Beispiel festzumachen, wollen wir d
 
 ---
 
-## CSV-Dateien (*Comma-Separated Values*)  <a name="link"></a>
+## CSV-Dateien (*Comma-Separated Values*) <a name="link6"></a>
 
 CSV-Dateien (*Comma-Separated Values*) sind eine einfache Textdateien für Tabellendaten,
 in der Datensätze zeilenweise stehen und Spalten durch Trennzeichen wie ein Komma (`,`) voneinander abgegrenzt sind,
