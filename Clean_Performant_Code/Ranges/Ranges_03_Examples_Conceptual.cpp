@@ -285,7 +285,7 @@ namespace Cpp20RangesMiscellaneousExamples
     }
 }
 
-void ranges_examples_conceptual()
+void ranges_03_examples_conceptual()
 {
     using namespace Cpp20RangesMiscellaneousExamples;
 

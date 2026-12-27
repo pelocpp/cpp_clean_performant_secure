@@ -34,7 +34,7 @@ namespace
         Book{ "C#", "Anders Hejlsberg", 2000, 29.99 }
     };
 
-    void example_01_filterMapReduce_01()
+    void ranges_example_01_filterMapReduce_01()
     {
         // demonstrating 'Filter-Map-Reduce' Pattern
         auto titles = books
@@ -63,7 +63,7 @@ namespace
 
     // =======================================================================
 
-    void example_01_filterMapReduce_02()
+    void ranges_example_01_filterMapReduce_02()
     {
         // demonstrating 'Filter-Map-Reduce' Pattern
         auto titles = books
@@ -86,7 +86,7 @@ namespace
         std::println("Result: {}", result);
     }
 
-    void example_01_filterMapReduce_03()
+    void ranges_example_01_filterMapReduce_03()
     {
         // demonstrating 'Filter-Map-Reduce' Pattern in one step
         auto titles = books
@@ -98,11 +98,11 @@ namespace
         std::println("Result: {}", titles);
     }
     
-    void example_01_filterMapReduce()
+    void ranges_example_01_filterMapReduce()
     {
-        example_01_filterMapReduce_01();
-        example_01_filterMapReduce_02();
-        example_01_filterMapReduce_03();
+        ranges_example_01_filterMapReduce_01();
+        ranges_example_01_filterMapReduce_02();
+        ranges_example_01_filterMapReduce_03();
     }
 
     // =======================================================================
@@ -132,7 +132,7 @@ namespace
         return std::ranges::fold_left(products, 0, std::plus{});
     }
 
-    void example_02_binaryToDecimalConversion()
+    void ranges_example_02_binaryToDecimalConversion()
     {
         const std::vector<std::uint8_t> binary{ 1, 1, 1, 0 };
         std::println("Binary values:    {}", binary);
@@ -156,7 +156,7 @@ namespace
         return std::string_view{ *cols.begin() };
         };
 
-    void example_03_csv_files_01()
+    void ranges_example_03_csv_files_01()
     {
         auto second_column = csv
             | std::views::split('\n')             // split into lines
@@ -169,7 +169,7 @@ namespace
         }
     }
 
-    void example_03_csv_files_02()
+    void ranges_example_03_csv_files_02()
     {
         auto second_column = csv
             | std::views::split('\n')                                             // split into lines
@@ -212,7 +212,7 @@ namespace
         return s;
     }
 
-    void example_03_csv_files_03()
+    void ranges_example_03_csv_files_03()
     {
         auto students = csv
             | std::views::split('\n')
@@ -227,17 +227,17 @@ namespace
     }
 
 
-    void example_03_csv_files()
+    void ranges_example_03_csv_files()
     {
-        example_03_csv_files_01();
-        example_03_csv_files_02();
-        example_03_csv_files_03();
+        ranges_example_03_csv_files_01();
+        ranges_example_03_csv_files_02();
+        ranges_example_03_csv_files_03();
     }
 
     // =======================================================================
     // example with std::variant: filtering of elements of a specific type
 
-    void example_04_variant_01()
+    void ranges_example_04_variant_01()
     {
         std::vector<std::variant<int, std::string>> mixedData = {
             1, 2, "three", 4, "five", "six"
@@ -254,7 +254,7 @@ namespace
         std::println();
     }
 
-    void example_04_variant_02()
+    void ranges_example_04_variant_02()
     {
         std::vector<std::variant<int, std::string>> mixedData = {
             1, 2, "three", 4, "five", "six"
@@ -267,16 +267,16 @@ namespace
         std::println("{} ", stringValues);
     }
 
-    void example_04_variant()
+    void ranges_example_04_variant()
     {
-        example_04_variant_01();
-        example_04_variant_02();
+        ranges_example_04_variant_01();
+        ranges_example_04_variant_02();
     }
 
     // =======================================================================
     // example with std::map: mapping elements to another type
 
-    void example_05_unordered_map()
+    void ranges_example_05_unordered_map()
     {
         std::vector<int> numbers{ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 };
 
@@ -299,7 +299,7 @@ namespace
     // example: trimming a string to alpha characters and converting
     //          the remainder to lower case letters
 
-    void example_06_trim_alpha_tolower()
+    void ranges_example_06_trim_alpha_tolower()
     {
         auto trimToWord = [](const auto& word) {
 
@@ -331,14 +331,14 @@ namespace
     // =======================================================================
 }
 
-void ranges_examples_real_world()
+void ranges_04_examples_real_world()
 {
-    example_01_filterMapReduce();
-    example_02_binaryToDecimalConversion();
-    example_03_csv_files();
-    example_04_variant();
-    example_05_unordered_map();
-    example_06_trim_alpha_tolower();
+     ranges_example_01_filterMapReduce();
+     ranges_example_02_binaryToDecimalConversion();
+     ranges_example_03_csv_files();
+     ranges_example_04_variant();
+     ranges_example_05_unordered_map();
+     ranges_example_06_trim_alpha_tolower();
 }
 
 // ===========================================================================

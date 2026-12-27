@@ -1,4 +1,6 @@
-# Einige &bdquo;Real-World&rdquo;-Beispiele
+# &bdquo;Real-World&rdquo;-Beispiele
+
+---
 
 [Zurück](Readme_Ranges.md)
 

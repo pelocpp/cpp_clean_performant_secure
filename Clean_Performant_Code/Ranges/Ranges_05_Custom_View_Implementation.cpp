@@ -204,8 +204,8 @@ void ranges_05_custom_view_implementation_02()
 void ranges_05_custom_view_implementation()
 {
     ranges_05_custom_view_implementation_00();
-//    ranges_05_custom_view_implementation_01();
- //   ranges_05_custom_view_implementation_02();
+    ranges_05_custom_view_implementation_01();
+    ranges_05_custom_view_implementation_02();
 }
 
 // ===========================================================================
