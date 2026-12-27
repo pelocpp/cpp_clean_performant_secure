@@ -20,6 +20,8 @@
 
 ## [&ldquo;Real-World&rdquo;-Beispiele](Readme_04_Examples_Real_World.md)
 
+## [Implementierung einer benutzerdefinierten *View*](Readme_05_Custom_View_Implementation.md)
+
 ---
 
 [Zurück &bdquo;*Clean Code*&rdquo;](../Clean_Code/Readme_Clean_Code.md)
