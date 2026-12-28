@@ -1,8 +1,12 @@
-# Die Bibliothek `std::ranges` im Überblick
+# Die C++ *Ranges* Bibliothek: Ein Überblick
 
 ---
 
 [Zurück](Readme_Ranges.md)
+
+---
+
+[Quellcode](Ranges_01_Overview.cpp)<br />
 
 ---
 
@@ -27,10 +31,6 @@
   * [Das Trio `std::all_of`, `std::any_of` und `std::none_of`](#link17)
   * [Ein Zeitvergleich](#link18)
   * [Literatur](#link19)
-
----
-
-[*Ranges_01_Overview.cpp*](Ranges_01_Overview.cpp)<br />
 
 ---
 

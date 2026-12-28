@@ -1,8 +1,12 @@
-# *Ranges* und *Views* in Standard C++&ndash;20 und C++&ndash;23
+# *Views* und *Ranges* im Detail: Erläuterungen und Beispiele
 
 ---
 
 [Zurück](Readme_Ranges.md)
+
+---
+
+[Quellcode](Ranges_02_Views_in_Detail.cpp)<br />
 
 ---
 
@@ -90,6 +94,12 @@ Man kann die vielen *Views* nach ihrer Funktionalität gruppieren:
 | Verknüpfen | `std::views::zip`<br />`std::views::zip_transform`<br />`std::views::cartesian_product`<br /> |
 
 *Tabelle* 4. Kategorisierung der *Views*.
+
+---
+
+## Beispiele zu *Views* und *Ranges*
+
+Beispiele zu *Views* und *Ranges* findet man im [Quellcode](Ranges_02_Views_in_Detail.cpp) zu dieser Seite.
 
 ---
 

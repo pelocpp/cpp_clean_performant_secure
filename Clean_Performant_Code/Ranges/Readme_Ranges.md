@@ -1,4 +1,4 @@
-# Die C++&ndash;20 Bibliothek &ldquo;*Ranges*&rdquo;
+# Von Iteratoren zu *Ranges*: Die C++ *Ranges* Bibliothek
 
 [Zurück &bdquo;*Clean Code*&rdquo;](../Clean_Code/Readme_Clean_Code.md)
 
@@ -12,11 +12,11 @@
 
 ---
 
-## [Die Bibliothek `std::ranges` im Überblick](Readme_01_Overview.md)
+## [Die C++ *Ranges* Bibliothek: Ein Überblick](Readme_01_Overview.md)
 
-## [Ansichten im Detail: Erläuterungen und Beispiele](Readme_02_View_in_Detail.md)
+## [*Views* und *Ranges* im Detail: Erläuterungen und Beispiele](Readme_02_View_in_Detail.md)
 
-## [&ldquo;Real-World&rdquo;-Beispiele](Readme_03_Examples_Real_World.md)
+## [Anwendungsbezogene Beispiele](Readme_03_Examples_Real_World.md)
 
 ## [Implementierung einer benutzerdefinierten *View*](Readme_04_Custom_View_Implementation.md)
 

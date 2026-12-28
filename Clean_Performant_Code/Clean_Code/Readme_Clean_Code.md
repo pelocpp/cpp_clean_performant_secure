@@ -38,7 +38,7 @@ But only good programmer can write a code that human can understand.&rdquo;
 
 ## [Modularisierung](https://github.com/pelocpp/cpp_modern)
 
-## [Funktionale Programmierung: Die Bibliothek `std::ranges`](../Ranges/Readme_Ranges.md)
+## [Von Iteratoren zu *Ranges*: Die C++ *Ranges* Bibliothek](../Ranges/Readme_Ranges.md)
 
 ## [Catch2 Unit-Test Framework](../Clean_Code_Catch2/Readme_Catch2.md)
 
