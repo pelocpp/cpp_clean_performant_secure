@@ -131,81 +131,84 @@ namespace my {
 
 } // namespace my
 
-// compile time test
-static_assert(std::ranges::equal(
-    std::views::iota(1, 4) | my::twice,
-    std::array{ 1, 1, 2, 2, 3, 3 }));
+namespace {
+
+    // compile time test
+    static_assert(std::ranges::equal(
+        std::views::iota(1, 4) | my::twice,
+        std::array{ 1, 1, 2, 2, 3, 3 }));
 
 
-void ranges_05_custom_view_implementation_00()
-{
-    std::vector<int> numbers = { 1, 2, 3, 4, 5 };
+    void ranges_04_custom_view_implementation_00()
+    {
+        std::vector<int> numbers = { 1, 2, 3, 4, 5 };
 
-    auto view = my::twice(numbers);
+        auto view = my::twice(numbers);
 
-    std::println("{}", view);
+        std::println("{}", view);
+    }
+
+    void ranges_04_custom_view_implementation_01()
+    {
+        std::vector<int> numbers{ 1, 2, 3, 4, 5 };
+
+        // 1) simple usage
+        for (int n : numbers | my::twice) {
+            std::print("{} ", n);
+        }
+        std::println("");
+
+        // 2) combined with standard views
+        auto pipeline = numbers
+            | std::views::filter([](int n) { return n % 2 != 0; })
+            | my::twice
+            | std::views::transform([](int n) { return n * 10; });
+
+        for (int n : pipeline) {
+            std::print("{} ", n);
+        }
+        std::println("");
+
+        // 3) infinite range: begin and end have different types
+        for (int n : std::views::iota(1) | my::twice | std::views::take(7)) {
+            std::print("{} ", n);
+        }
+        std::println("");
+
+        // 4) size() and the members inherited from view_interface
+        auto view = numbers | my::twice;
+        std::println("size: {}, front: {}, empty: {}", view.size(), view.front(), view.empty());
+
+        // 5) nesting
+        for (int n : std::views::iota(1, 3) | my::twice | my::twice) {
+            std::print("{} ", n);
+        }
+        std::println("");
+
+        static_assert(std::ranges::forward_range<decltype(view)>);
+        static_assert(std::ranges::view<decltype(view)>);
+    }
+
+    void ranges_04_custom_view_implementation_02()
+    {
+        std::vector<int> numbers{ 1, 2, 3, 4, 5 };
+
+        auto view = numbers
+            | std::views::transform([](int n) { return std::views::repeat(n, 2); })
+            | std::views::join;
+
+        for (int n : view) {
+            std::print("{} ", n);
+        }
+        std::println("");
+    }
 }
 
-void ranges_05_custom_view_implementation_01()
+void ranges_04_custom_view_implementation()
 {
-    std::vector<int> numbers{ 1, 2, 3, 4, 5 };
-
-    // 1) simple usage
-    for (int n : numbers | my::twice) {
-        std::print("{} ", n);
-    }
-    std::println("");
-
-    // 2) combined with standard views
-    auto pipeline = numbers
-        | std::views::filter([](int n) { return n % 2 != 0; })
-        | my::twice
-        | std::views::transform([](int n) { return n * 10; });
-
-    for (int n : pipeline) {
-        std::print("{} ", n);
-    }
-    std::println("");
-
-    // 3) infinite range: begin and end have different types
-    for (int n : std::views::iota(1) | my::twice | std::views::take(7)) {
-        std::print("{} ", n);
-    }
-    std::println("");
-
-    // 4) size() and the members inherited from view_interface
-    auto view = numbers | my::twice;
-    std::println("size: {}, front: {}, empty: {}", view.size(), view.front(), view.empty());
-
-    // 5) nesting
-    for (int n : std::views::iota(1, 3) | my::twice | my::twice) {
-        std::print("{} ", n);
-    }
-    std::println("");
-
-    static_assert(std::ranges::forward_range<decltype(view)>);
-    static_assert(std::ranges::view<decltype(view)>);
-}
-
-void ranges_05_custom_view_implementation_02()
-{
-    std::vector<int> numbers{ 1, 2, 3, 4, 5 };
-
-    auto view = numbers 
-        | std::views::transform([](int n) { return std::views::repeat(n, 2); })
-        | std::views::join;
-
-    for (int n : view) {
-        std::print("{} ", n);
-    }
-    std::println("");
-}
-
-void ranges_05_custom_view_implementation()
-{
-    ranges_05_custom_view_implementation_00();
-    ranges_05_custom_view_implementation_01();
-    ranges_05_custom_view_implementation_02();
+    ranges_04_custom_view_implementation_00();
+    ranges_04_custom_view_implementation_01();
+    ranges_04_custom_view_implementation_02();
 }
 
 // ===========================================================================

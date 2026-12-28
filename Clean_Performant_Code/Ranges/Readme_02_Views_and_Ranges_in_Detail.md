@@ -37,24 +37,24 @@ die der Visual C++ Compiler unterstützt:
 
 | *View* | Beschreibung | 
 |:-- |:----|
-| `std::ranges::views::all` | Ansicht, die alle Elemente eines Bereichs enthält. |
-| `std::ranges::views::common`<br />`std::ranges::common_view` | Umwandlung einer Ansicht in ein `common_range`&ndash;Objekt. |
-| `std::ranges::views::counted` | Erstellt einen Unterbereich aus einem Iterator und einer vorgegeben Anzahl von Elementen. |
-| `std::ranges::views::drop`<br />`std::ranges::drop_view` | Ansicht, die aus Elementen einer anderen Ansicht besteht, wobei die ersten *N* Elemente übersprungen werden. |
-| `std::ranges::views::drop_while`<br />`std::ranges::drop_while_view` | Ansicht, die aus den Elementen einer anderen Ansicht besteht, wobei die anfängliche Unterfolge von Elementen bis zum ersten Element übersprungen wird, bei dem das Prädikat zurückkehrt. |
-| `std::ranges::views::elements`<br />`std::ranges::elements_view` | Nimmt eine Ansicht, die aus tupelartigen Werten und einer Zahl *N* besteht, und erzeugt eine Ansicht des *N*.-ten Elements jedes Tupels. |
-| `std::ranges::views::empty` | Leere Ansicht ohne Elemente. |
-| `std::ranges::views::filter`<br />`std::ranges::filter_view` | Ansicht, die aus den Elementen eines Bereichs besteht, die ein bestimmtes Prädikat erfüllen. |
-| `std::ranges::views::iota` | Erzeugt eine Ansicht, die aus einer Sequenz besteht, die durch wiederholtes Inkrementieren eines Anfangswerts erzeugt wird. |
-| `std::ranges::views::join`<br />`std::ranges::join_view` | Ansicht, die aus der Sequenz besteht, die durch das Verknüpfen der Elemente mehrerer Ansichten von Bereichen entsteht. |
-| `std::ranges::views::keys`<br />`std::ranges::keys_view` | Nimmt eine Ansicht, die aus paarartigen Werten besteht, und erzeugt eine Ansicht der ersten Elemente jedes Paares. |
-| `std::ranges::views::reverse`<br />`std::ranges::reverse_view` | Ansicht, die in umgekehrter Reihenfolge über die Elemente einer anderen Ansicht iteriert. |
-| `std::ranges::views::single` | Ansicht, die ein einzelnes Element eines bestimmten Werts enthält. |
-| `std::ranges::views::split` | Ansicht aus Teilbereichen, die durch das Aufteilen einer anderen Ansicht mit einem Trenner entsteht. |
-| `std::ranges::views::take`<br />`std::ranges::take_view` | Ansicht bestehend aus den ersten *N* Elementen einer anderen Ansicht. |
-| `std::ranges::views::take_while`<br />`std::ranges::take_while_view` | Ansicht, die aus den Anfangselementen einer anderen Ansicht besteht, bis zum ersten Element, für das ein Prädikat `false` zurückgibt. |
-| `std::ranges::views::transform`<br />`std::ranges::transform_view` | Ansicht, die auf jedes Element des Bereichs eine Transformationsfunktion anwendet. |
-| `std::ranges::views::values`<br />`std::ranges::values_view` | Nimmt eine Ansicht, die aus paarartigen Werten besteht, und erzeugt eine Ansicht der zweiten Elemente jedes Paares. |
+| `std::views::all` | Ansicht, die alle Elemente eines Bereichs enthält. |
+| `std::views::common`<br />`std::ranges::common_view` | Umwandlung einer Ansicht in ein `common_range`&ndash;Objekt. |
+| `std::views::counted` | Erstellt einen Unterbereich aus einem Iterator und einer vorgegeben Anzahl von Elementen. |
+| `std::views::drop`<br />`std::ranges::drop_view` | Ansicht, die aus Elementen einer anderen Ansicht besteht, wobei die ersten *N* Elemente übersprungen werden. |
+| `std::views::drop_while`<br />`std::ranges::drop_while_view` | Ansicht, die aus den Elementen einer anderen Ansicht besteht, wobei die anfängliche Unterfolge von Elementen bis zum ersten Element übersprungen wird, bei dem das Prädikat zurückkehrt. |
+| `std::views::elements`<br />`std::ranges::elements_view` | Nimmt eine Ansicht, die aus tupelartigen Werten und einer Zahl *N* besteht, und erzeugt eine Ansicht des *N*.-ten Elements jedes Tupels. |
+| `std::views::empty` | Leere Ansicht ohne Elemente. |
+| `std::views::filter`<br />`std::ranges::filter_view` | Ansicht, die aus den Elementen eines Bereichs besteht, die ein bestimmtes Prädikat erfüllen. |
+| `std::views::iota` | Erzeugt eine Ansicht, die aus einer Sequenz besteht, die durch wiederholtes Inkrementieren eines Anfangswerts erzeugt wird. |
+| `std::views::join`<br />`std::ranges::join_view` | Ansicht, die aus der Sequenz besteht, die durch das Verknüpfen der Elemente mehrerer Ansichten von Bereichen entsteht. |
+| `std::views::keys`<br />`std::ranges::keys_view` | Nimmt eine Ansicht, die aus paarartigen Werten besteht, und erzeugt eine Ansicht der ersten Elemente jedes Paares. |
+| `std::views::reverse`<br />`std::ranges::reverse_view` | Ansicht, die in umgekehrter Reihenfolge über die Elemente einer anderen Ansicht iteriert. |
+| `std::views::single` | Ansicht, die ein einzelnes Element eines bestimmten Werts enthält. |
+| `std::views::split` | Ansicht aus Teilbereichen, die durch das Aufteilen einer anderen Ansicht mit einem Trenner entsteht. |
+| `std::views::take`<br />`std::ranges::take_view` | Ansicht bestehend aus den ersten *N* Elementen einer anderen Ansicht. |
+| `std::views::take_while`<br />`std::ranges::take_while_view` | Ansicht, die aus den Anfangselementen einer anderen Ansicht besteht, bis zum ersten Element, für das ein Prädikat `false` zurückgibt. |
+| `std::views::transform`<br />`std::ranges::transform_view` | Ansicht, die auf jedes Element des Bereichs eine Transformationsfunktion anwendet. |
+| `std::views::values`<br />`std::ranges::values_view` | Nimmt eine Ansicht, die aus paarartigen Werten besteht, und erzeugt eine Ansicht der zweiten Elemente jedes Paares. |
 
 *Tabelle* 2. *Views* in Standard C++&ndash;20.
 
@@ -63,12 +63,12 @@ In C++&ndash;23 sind weitere *Views* hinzugekommen:
 
 | *View* | Beschreibung |
 |:-- |:----|
-| `std::ranges::views::as_const`<br />`std::ranges::as_const_view` | Erstellt eine Ansicht, über die die Elemente einer zugrunde liegenden Sequenz nicht geändert werden können. |
-| `std::ranges::views::as_rvalue`<br />`std::ranges::as_rvalue_view` | Erstellt eine Ansicht von RValues aller Elemente einer zugrunde liegende Sequenz. |
-| `std::ranges::views::enumerate`<br />`std::ranges::enumerate_view` | Erstellt eine Ansicht, in der jedes Element die Position und den Wert aller Elemente einer zugrunde liegenden Sequenz darstellt. |
-| `std::ranges::views::zip`<br />`std::ranges::zip_view` | Erstellt eine Ansicht, die aus Tupeln mit Verweisen auf entsprechende Elemente aller angegebenen Ansichten besteht. |
-| `std::ranges::views::zip_transform`<br />`std::ranges::zip_transform_view` | Erstellt eine Ansicht, deren *i*-tes Element das Ergebnis der Anwendung eines bestimmten Callables auf die *i*-ten Elemente aller angegebenen Ansichten ist. |
-| `std::ranges::views::adjacent`<br />`std::ranges::adjacent_view` | Erstellt für ein gegebenes *n* eine Ansicht, deren *i*-tes Element ein Tupel von Verweisen auf das *i*-te bis (*i* + *n* -  1)-te Element einer bestimmten Ansicht ist. |
+| `std::views::as_const`<br />`std::ranges::as_const_view` | Erstellt eine Ansicht, über die die Elemente einer zugrunde liegenden Sequenz nicht geändert werden können. |
+| `std::views::as_rvalue`<br />`std::ranges::as_rvalue_view` | Erstellt eine Ansicht von RValues aller Elemente einer zugrunde liegende Sequenz. |
+| `std::views::enumerate`<br />`std::ranges::enumerate_view` | Erstellt eine Ansicht, in der jedes Element die Position und den Wert aller Elemente einer zugrunde liegenden Sequenz darstellt. |
+| `std::views::zip`<br />`std::ranges::zip_view` | Erstellt eine Ansicht, die aus Tupeln mit Verweisen auf entsprechende Elemente aller angegebenen Ansichten besteht. |
+| `std::views::zip_transform`<br />`std::ranges::zip_transform_view` | Erstellt eine Ansicht, deren *i*-tes Element das Ergebnis der Anwendung eines bestimmten Callables auf die *i*-ten Elemente aller angegebenen Ansichten ist. |
+| `std::views::adjacent`<br />`std::ranges::adjacent_view` | Erstellt für ein gegebenes *n* eine Ansicht, deren *i*-tes Element ein Tupel von Verweisen auf das *i*-te bis (*i* + *n* -  1)-te Element einer bestimmten Ansicht ist. |
 
 *Tabelle* 3. Zusätzliche *Views* in Standard C++&ndash;23.
 
@@ -85,7 +85,7 @@ Man kann die vielen *Views* nach ihrer Funktionalität gruppieren:
 
 | Kategorie | *Views* |
 |:-- |:-|
-| Fabriken | `std::ranges::views::empty`<br />`std::ranges::views::single`<br />`std::ranges::views::iota`<br />`std::ranges::views::repeat`<br />`std::views::ranges::istream`<br /> |
+| Fabriken | `std::views::empty`<br />`std::views::single`<br />`std::views::iota`<br />`std::views::repeat`<br />`std::views::ranges::istream`<br /> |
 | Wrapping und Konvertierung | `std::views::all`<br />`std::views::common`<br />`std::views::counted`<br />`std::views::as_rvalue`<br />`std::views::as_const`<br /> |
 | Auswählen | `std::views::filter`<br />`std::views::take`<br />`std::views::take_while`<br />`std::views::drop`<br />`std::views::drop_while`<br />`std::views::stride`<br /> |
 | Transformieren und Neuanordnen | `std::views::reverse`<br />`std::views::transform`<br />`std::views::elements`<br />`std::views::enumerate`<br />`std::views::keys`<br />`std::views::values`<br /> |

@@ -21,10 +21,10 @@
     <ClCompile Include="Ranges_01_Overview.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Ranges_03_Examples_Real_World.cpp">
+    <ClCompile Include="Ranges_03_Examples.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Readme_02_Views_and_Ranges_in_Detail.cpp">
+    <ClCompile Include="Ranges_02_Views_and_Ranges_in_Detail.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Ranges_04_Custom_View_Implementation.cpp">
@@ -38,7 +38,7 @@
     <None Include="Readme_02_Views_and_Ranges_in_Detail.md">
       <Filter>Resource Files</Filter>
     </None>
-    <None Include="Readme_03_Examples_Real_World.md">
+    <None Include="Readme_03_Examples.md">
       <Filter>Resource Files</Filter>
     </None>
     <None Include="Readme_01_Overview.md">

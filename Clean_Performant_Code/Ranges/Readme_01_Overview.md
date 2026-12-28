@@ -114,12 +114,12 @@ Dies kann fehleranfällig sein und ist darüber hinaus etwas &bdquo;*geschwätzi
 Der Gebrauch von *Range Concepts* trägt dazu bei, bessere und verständlichere Fehlermeldungen zu generieren.
 Die Fehlermeldungen, die bei klassischem C++ und der STL erscheinen,
 sind manchmal absolut unverständlich und sie treten vor allem in Dateien in Erscheinung,
-die korrekt sind. Der Fehler wäre im Regelfall in der Nähe der Template Instanziierungen zu suchen,
+die korrekt sind. Der Fehler wäre im Regelfall in der Nähe der Template-Instanziierungen zu suchen,
 was für einen C++ Compiler zunächst einmal nicht die Fehlerursache ist.
 Das **reagierende** Verhalten im Falle von Fehlern tritt an anderen Stellen zu Tage.
 
 Bei Gebrauch von *Range Concepts* haben wir es mit einem **proaktiven** Verhalten zu tun:
-Es wird die Stelle der Template Instanziierung in Übereinstimmung mit dem Concept analysiert,
+Es wird die Stelle der Template-Instanziierung in Übereinstimmung mit dem Concept analysiert,
 im Fehlerfall erfolgt die Fehlermeldung an der Stelle des Fehlers.
 
 *Beispiel*:
@@ -1008,7 +1008,7 @@ five four one three two
 
 Der Gebrauch von `std::views::common` ermöglicht
 
-  * eine Kombination von `std::ranges::views` und `std::accumulate` (kein bereichsbasierter Algorithmus)
+  * eine Kombination von `std::views` und `std::accumulate` (kein bereichsbasierter Algorithmus)
 
 `std::views::common` erstellt eine View mit konsistenten Typen von Anfangs- und Enditeratoren.
 

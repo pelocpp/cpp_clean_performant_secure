@@ -1,5 +1,5 @@
 // ===========================================================================
-// Ranges_03_Examples_Real_World.cpp
+// Ranges_03_Examples.cpp
 // ===========================================================================
 
 #include <algorithm>
@@ -39,8 +39,8 @@ namespace
     {
         // demonstrating 'Filter-Map-Reduce' Pattern
         auto titles = books
-            | std::ranges::views::filter([](auto&& b) { return b.m_year >= 1990; })  // filter books which appeared 1990 or later
-            | std::ranges::views::transform([](auto&& b) -> const std::string& { return b.m_title; });     // extract book title
+            | std::views::filter([](auto&& b) { return b.m_year >= 1990; })  // filter books which appeared 1990 or later
+            | std::views::transform([](auto&& b) -> const std::string& { return b.m_title; });     // extract book title
 
         // reduce to result string, e.g. comma separated list
         auto result = std::accumulate(
@@ -69,7 +69,7 @@ namespace
         // demonstrating 'Filter-Map-Reduce' Pattern
         auto titles = books
             | std::ranges::views::filter([](auto&& b) { return b.m_year >= 1990; })  // filter books which appeared 1990 or later
-            | std::ranges::views::transform(&Book::m_title);                         // map to book title
+            | std::views::transform(&Book::m_title);                         // map to book title
 
         // reduce to result string using std::ranges::fold_left
         auto result = std::ranges::fold_left(
@@ -92,7 +92,7 @@ namespace
         // demonstrating 'Filter-Map-Reduce' Pattern in one step
         auto titles = books
             | std::ranges::views::filter([](auto&& b) { return b.m_year >= 1990; })  // filter books which appeared 1990 or later
-            | std::ranges::views::transform(&Book::m_title)                          // map to book title
+            | std::views::transform(&Book::m_title)                          // map to book title
             | std::views::join_with(std::string_view{ ", " })
             | std::ranges::to<std::string>();
 
@@ -484,7 +484,7 @@ namespace
     }
 }
 
-void ranges_04_examples_real_world()
+void ranges_03_examples()
 {
      ranges_example_01_filterMapReduce();
      ranges_example_02_binaryToDecimalConversion();
