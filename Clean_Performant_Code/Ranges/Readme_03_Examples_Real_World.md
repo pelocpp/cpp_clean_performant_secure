@@ -16,6 +16,7 @@
   * [CSV-Dateien (*Comma-Separated Values*)](#link6)
   * [Anzahl der Teilzeichenketten einer Zeichenkette](#link7)
   * [Umwandlung ganzer Zahlen in eine römische Zahl](#link8)
+  * [Kalender für ein gegebenes Jahr](#link9)
   * [Literaturhinweise](#link9)
 
 ---
@@ -277,10 +278,121 @@ std::println("{}", count);
 
 Schreiben Sie eine Funktion `toRoman`, die eine ganze Zahl (`int value`) mit einem *Greedy-Algorithmus* (gierigen Algorithmus) in eine römische Zahl umwandelt.
 
+---
+
+## Kalender für ein gegebenes Jahr <a name="link9"></a>
+
+Diese Aufgabe besteht darin, ein Programm zu schreiben, das den Kalender für ein gegebenes Jahr ausgibt.
+
+Das Beispiel dient mehr zu Demonstrations- und Lernzwecken. In einem *Production-Quality* Programm würde man das Problem sicherlich anders umsetzen.
+
+
+*Ausgabe*:
+
+```
+Enter year: 2026
+
+January
+ Sun Mon Tue Wed Thu Fri Sat
+                   1   2   3
+   4   5   6   7   8   9  10
+  11  12  13  14  15  16  17
+  18  19  20  21  22  23  24
+  25  26  27  28  29  30  31
+
+February
+ Sun Mon Tue Wed Thu Fri Sat
+   1   2   3   4   5   6   7
+   8   9  10  11  12  13  14
+  15  16  17  18  19  20  21
+  22  23  24  25  26  27  28
+
+March
+ Sun Mon Tue Wed Thu Fri Sat
+   1   2   3   4   5   6   7
+   8   9  10  11  12  13  14
+  15  16  17  18  19  20  21
+  22  23  24  25  26  27  28
+  29  30  31
+
+April
+ Sun Mon Tue Wed Thu Fri Sat
+               1   2   3   4
+   5   6   7   8   9  10  11
+  12  13  14  15  16  17  18
+  19  20  21  22  23  24  25
+  26  27  28  29  30
+
+May
+ Sun Mon Tue Wed Thu Fri Sat
+                       1   2
+   3   4   5   6   7   8   9
+  10  11  12  13  14  15  16
+  17  18  19  20  21  22  23
+  24  25  26  27  28  29  30
+  31
+
+June
+ Sun Mon Tue Wed Thu Fri Sat
+       1   2   3   4   5   6
+   7   8   9  10  11  12  13
+  14  15  16  17  18  19  20
+  21  22  23  24  25  26  27
+  28  29  30
+
+July
+ Sun Mon Tue Wed Thu Fri Sat
+               1   2   3   4
+   5   6   7   8   9  10  11
+  12  13  14  15  16  17  18
+  19  20  21  22  23  24  25
+  26  27  28  29  30  31
+
+August
+ Sun Mon Tue Wed Thu Fri Sat
+                           1
+   2   3   4   5   6   7   8
+   9  10  11  12  13  14  15
+  16  17  18  19  20  21  22
+  23  24  25  26  27  28  29
+  30  31
+
+September
+ Sun Mon Tue Wed Thu Fri Sat
+           1   2   3   4   5
+   6   7   8   9  10  11  12
+  13  14  15  16  17  18  19
+  20  21  22  23  24  25  26
+  27  28  29  30
+
+October
+ Sun Mon Tue Wed Thu Fri Sat
+                   1   2   3
+   4   5   6   7   8   9  10
+  11  12  13  14  15  16  17
+  18  19  20  21  22  23  24
+  25  26  27  28  29  30  31
+
+November
+ Sun Mon Tue Wed Thu Fri Sat
+   1   2   3   4   5   6   7
+   8   9  10  11  12  13  14
+  15  16  17  18  19  20  21
+  22  23  24  25  26  27  28
+  29  30
+
+December
+ Sun Mon Tue Wed Thu Fri Sat
+           1   2   3   4   5
+   6   7   8   9  10  11  12
+  13  14  15  16  17  18  19
+  20  21  22  23  24  25  26
+  27  28  29  30  31
+```
 
 ---
 
-## Literaturhinweise <a name="link9"></a>
+## Literaturhinweise <a name="link10"></a>
 
 Gute Beispiele zu Ranges und Views findet man unter
 

@@ -18,6 +18,13 @@ Die Logik ist sehr überschaubar, sodass der Fokus darauf liegen kann, wie eine s
 Sie verwendet ausschließlich die Standardbibliothek; das vollständige Programm inklusive einer Demo findet sich in
 [Ranges_05_Custom_View_Implementation.cpp](Ranges_05_Custom_View_Implementation.cpp).
 
+Um ab C++23 einen komplett eigenen Range-Adapter von Grund auf zu schreiben,
+benötigst man drei Bausteine:
+
+  * eine *View*-Klasse (die Daten hält)
+  * einen Iterator (der die Logik zum Springen zum nächsten Element enthält) und
+  * in Closure-Objekt (damit der Pipe-Operator `|` funktioniert).
+
 ### 1. View-Klasse
 
 Die View-Klasse enthält die zugrunde liegende View und leitet sich von der Klasse `view_interface` ab.
@@ -49,23 +56,24 @@ constexpr iterator& operator++()
 }
 ```
 
-### 3. &bdquo;Sentinel&rdquo;
+### 2a. &bdquo;Sentinel&rdquo;
 
 Ein &bdquo;Sentinel&rdquo; (Wächter) deckt Ranges ab, bei denen `begin()` und `end()`
 unterschiedliche Typen aufweisen &ndash; ein Beispiel hierfür ist `std::views::iota(1)`.
 
-### 4. &bdquo;Deduction Guide&rdquo;
 
-Eine &bdquo;Deduction Guide&rdquo; (Typableitungshilfe) ermöglicht die Schreibweise `twice_view{vec}`.
-Sie kapselt den Container mittels `std::views::all_t`, sodass die View keinen *Lvalue*-Container kopiert.
-
-### 5. Adaptor-Objekt
+### 3. Adaptor-Objekt
 
 Ein &bdquo;Adaptor-Objekt&rdquo; ermöglicht die Verwendung der Pipe-Syntax:
 
 ```cpp
 for (int n : numbers | std::views::filter(isOdd) | my::twice) { ... }
 ```
+
+### Zusätzlich: &bdquo;Deduction Guide&rdquo;
+
+Eine &bdquo;Deduction Guide&rdquo; (Typableitungshilfe) ermöglicht die Schreibweise `twice_view{vec}`.
+Sie kapselt den Container mittels `std::views::all_t`, sodass die View keinen *Lvalue*-Container kopiert.
 
 ---
 

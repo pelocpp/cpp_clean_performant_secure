@@ -16,11 +16,9 @@
 
 ## [Ansichten im Detail: Erläuterungen und Beispiele](Readme_02_View_in_Detail.md)
 
-## [Einführende Beispiele](Readme_03_Examples_Conceptual.md)
+## [&ldquo;Real-World&rdquo;-Beispiele](Readme_03_Examples_Real_World.md)
 
-## [&ldquo;Real-World&rdquo;-Beispiele](Readme_04_Examples_Real_World.md)
-
-## [Implementierung einer benutzerdefinierten *View*](Readme_05_Custom_View_Implementation.md)
+## [Implementierung einer benutzerdefinierten *View*](Readme_04_Custom_View_Implementation.md)
 
 ---
 

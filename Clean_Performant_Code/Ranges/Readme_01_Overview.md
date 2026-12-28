@@ -25,7 +25,7 @@
   * [`std::map`: Views für Schlüssel und Werte von Assoziativ-Containern](#link15)
   * [`std::views::common`](#link16)
   * [Das Trio `std::all_of`, `std::any_of` und `std::none_of`](#link17)
-  * [Viertes Beispiel: Ein Zeitvergleich](#link18)
+  * [Ein Zeitvergleich](#link18)
   * [Literatur](#link19)
 
 ---
@@ -1102,7 +1102,7 @@ Sum: 30
 06: bool noneNegative = std::ranges::none_of(numbers, [](int x) { return x < 0; });  // true
 07: std::println("none_of: {} ", noneNegative);
 08:         
-09: bool allEven = std::ranges::all_of(numbers, [](int x) { return x % 2 == 0; });   //true
+09: bool allEven = std::ranges::all_of(numbers, [](int x) { return x % 2 == 0; });   // true
 10: std::println("all_of:  {} ", allEven);
 ```
 
@@ -1116,7 +1116,7 @@ all_of:  true
 
 ---
 
-## Viertes Beispiel: Ein Zeitvergleich <a name="link18"></a>
+## Ein Zeitvergleich <a name="link18"></a>
 
 Wann kann man bei Verwendung der *ranges*-Bibliothek Zeit einsparen?
 Zum Beispiel bei der Vermeidung von Zwischenspeichern, wenn der Arbeitsaufwand pro Element gering ist.

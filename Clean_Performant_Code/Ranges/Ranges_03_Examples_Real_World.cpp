@@ -1,10 +1,11 @@
 // ===========================================================================
-// Ranges_04_Examples_Real_World.cpp
+// Ranges_03_Examples_Real_World.cpp
 // ===========================================================================
 
 #include <algorithm>
 #include <cstddef>
 #include <functional>
+#include <iostream>
 #include <list>
 #include <numeric>
 #include <print>
@@ -380,6 +381,22 @@ namespace
         return result;
     }
 
+    // =======================================================================
+    // print all Roman numerals from 1 to 50
+
+
+    constexpr bool isLeap(const int year)
+    {
+        return (year % 400 == 0) || (year % 4 == 0 && year % 100 != 0);
+    }
+
+    // 0 = Sunday, ..., 6 = Saturday (Gauss's formula for January 1st)
+    constexpr int firstWeekdayOf(const int year)
+    {
+        return (1 + 5 * ((year - 1) % 4) + 4 * ((year - 1) % 100) + 6 * ((year - 1) % 400)) % 7;
+    }
+
+
     void ranges_example_08_roman_numbers()
     {
         using namespace std::string_view_literals;
@@ -397,18 +414,87 @@ namespace
        std::println("[\n{}\n]", formatted);
     }
 
+    void ranges_example_09_calendar()
+    {
+        const auto namesOfMonths = {
+            "January", "February", "March", "April", "May", "June", "July",
+            "August", "September", "October", "November", "December"
+        };
+
+        std::print("Enter year: ");
+        int year = 0;
+        std::cin >> year;
+        std::println();
+
+        const auto firstWeekday = firstWeekdayOf(year);
+
+        auto daysPerMonth = std::views::repeat(std::views::iota(1, 8))
+            | std::views::join
+            | std::views::take(12)
+            | std::views::transform([](int n) { return n % 2 + 30; })
+            | std::ranges::to<std::vector>();
+
+        daysPerMonth[1] -= isLeap(year) ? 1 : 2;
+
+        std::println("daysPerMonth: {}", daysPerMonth);
+        std::println();
+
+        std::vector<int> firstWeekdaysPerMonth(daysPerMonth.size());
+
+        std::exclusive_scan(
+            daysPerMonth.begin(),
+            daysPerMonth.end(),
+            firstWeekdaysPerMonth.begin(),
+            firstWeekday
+        );
+
+        std::println("firstWeekdaysPerMonth: {}", firstWeekdaysPerMonth);
+        std::println();
+
+        for (int& weekday : firstWeekdaysPerMonth) weekday %= 7;
+
+        std::println("firstWeekdaysPerMonth: {}", firstWeekdaysPerMonth);
+        std::println();
+
+        auto zippedView = std::views::zip(namesOfMonths, daysPerMonth, firstWeekdaysPerMonth);
+        std::println("View: [\n{}\n]", zippedView);
+        std::println();
+
+        for (const auto [month_name, days, start] : zippedView) {
+            std::println("\n{}\n Sun Mon Tue Wed Thu Fri Sat", month_name);
+            std::print("{:{}}", "", 4 * start);
+
+            // pairs of (day, weekday), split into weeks
+            auto weeks = std::views::zip(
+                std::views::iota(1, days + 1),
+                std::views::iota(start, start + days)
+                | std::views::transform([](int n) { return n % 7; }))
+                | std::views::chunk_by([](auto lhs, auto rhs) {
+                    return std::get<1>(lhs) < std::get<1>(rhs);
+                }
+            );
+
+            for (auto week : weeks) {
+                for (const auto [day, weekday] : week) {
+                    std::print("{:4}", day);
+                }
+                std::println();
+            }
+        }
+    }
 }
 
 void ranges_04_examples_real_world()
 {
-     //ranges_example_01_filterMapReduce();
-     //ranges_example_02_binaryToDecimalConversion();
-     //ranges_example_03_csv_files();
-     //ranges_example_04_variant();
-     //ranges_example_05_unordered_map();
-     //ranges_example_06_trim_alpha_tolower();
-     //ranges_example_07_number_of_substrings_in_a_string();
+     ranges_example_01_filterMapReduce();
+     ranges_example_02_binaryToDecimalConversion();
+     ranges_example_03_csv_files();
+     ranges_example_04_variant();
+     ranges_example_05_unordered_map();
+     ranges_example_06_trim_alpha_tolower();
+     ranges_example_07_number_of_substrings_in_a_string();
      ranges_example_08_roman_numbers();
+     ranges_example_09_calendar();
 }
 
 // ===========================================================================
