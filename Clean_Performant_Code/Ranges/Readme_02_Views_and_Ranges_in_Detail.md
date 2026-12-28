@@ -6,7 +6,7 @@
 
 ---
 
-[Quellcode](Ranges_02_Views_in_Detail.cpp)<br />
+[Quellcode](Readme_02_Views_and_Ranges_in_Detail.cpp)<br />
 
 ---
 
@@ -28,7 +28,7 @@ die der Visual C++ Compiler unterstützt:
 | `std::ranges::random_access_range` | Zugriff mit dem `[]`-Operator auf ein beliebiges Element möglich  | `std::deque` |
 | `std::ranges::contiguous_range` | Die Elemente sind im Speicher dicht aufeinanderfolgend abgelegt  | `std::array`<br/>`std::string`<br/>`std::vector` |
 
-*Tabelle* 1. *Ranges* in Standard C++&ndash;20.
+*Tabelle* 1. Konzepte für *Ranges*.
 
 ### *Views* in Standard C++&ndash;20
 

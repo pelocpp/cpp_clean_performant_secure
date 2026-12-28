@@ -132,7 +132,7 @@
     <ClCompile Include="Program.cpp" />
     <ClCompile Include="Ranges_01_Overview.cpp" />
     <ClCompile Include="Ranges_03_Examples_Real_World.cpp" />
-    <ClCompile Include="Ranges_02_Views_in_Detail.cpp" />
+    <ClCompile Include="Readme_02_Views_and_Ranges_in_Detail.cpp" />
     <ClCompile Include="Ranges_04_Custom_View_Implementation.cpp" />
     <None Include="Readme_01_Overview.md">
       <FileType>Document</FileType>
@@ -142,7 +142,7 @@
     <None Include="Readme_03_Examples_Real_World.md" />
     <None Include="Readme_04_Custom_View_Implementation.md" />
     <None Include="Readme_Ranges.md" />
-    <None Include="Readme_02_View_in_Detail.md" />
+    <None Include="Readme_02_Views_and_Ranges_in_Detail.md" />
   </ItemGroup>
   <ItemGroup>
     <Image Include="Toth_Ranges.png" />
