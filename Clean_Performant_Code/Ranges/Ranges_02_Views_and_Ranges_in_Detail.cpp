@@ -69,7 +69,7 @@ namespace {
             }
         );
 
-        for (int d : differences) {
+        for (auto d : differences) {
             std::println("Difference: {} ", d);
         }
         std::println(); // Output: 15 15 -5 25
@@ -304,7 +304,7 @@ namespace {
         std::vector<int> numbers = { 10, 20, 30, 40, 50 };
 
         // skips the first 2 elements
-        for (int n : numbers | std::views::drop(2)) {         // Output: 30 40 50
+        for (auto n : numbers | std::views::drop(2)) {         // Output: 30 40 50
             std::print("{} ", n);
         }
         std::println();
@@ -332,7 +332,7 @@ namespace {
 
         // skips leading even numbers, stops at 7 -> 7, 8, 10 (including 8 and 10!)
         auto rest = numbers 
-            | std::views::drop_while([](int n) { return n % 2 == 0; });
+            | std::views::drop_while([](auto n) { return n % 2 == 0; });
 
         std::println("{}", rest);                             // Output: [7, 8, 10]
     }
@@ -493,7 +493,7 @@ namespace {
         std::vector<int> numbers = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 };
 
         auto view = numbers
-            | std::views::filter([](int x) { return x % 2 == 0; })
+            | std::views::filter([](auto x) { return x % 2 == 0; })
             | std::views::take(3);
 
         std::println("{}", view);    // Output: [2, 4, 6]
@@ -658,89 +658,82 @@ namespace {
 
     void ranges_views_repeat()
     {
-        // creates a range view that repeats a single value any number of times
-        // either infinitely or exactly n times—without allocating memory for a container.
+        // 'std::views::repeat' ('also std::ranges::views::repeat') is a range factory
+        // that generates a sequence of elements by repeatedly producing the exact same value,
+        // supporting both finite (bounded) and infinite (unbounded) ranges.
+        // Note: Zero-copy generation: The repeat view stores only a single copy
+        // of the value internally rather than allocating memory for every repeated element.
 
-        // limited repetition: 4x "OK"
-        for (const auto& s : std::views::repeat(std::string{ "OK" }, 4)) {
-            std::print("{} ", s);
-        }
-        std::println(); // Output: OK OK OK OK
+        // limited repetition: 4x "OK" -> ["Ok", "Ok", "Ok", "Ok"]
+        auto boundedView = std::views::repeat(std::string{ "Ok" }, 4);
+        std::println("{}", boundedView);
 
-        auto range1 = std::views::repeat(std::string{ "OK" }, 4);
-        for (const auto& s : range1) {
-            std::print("{} ", s);
-        }
-        std::println(); // Output: OK OK OK OK
+        // view is both a view and a range
+        static_assert (std::ranges::range<decltype(boundedView)> == true);
+        static_assert (std::ranges::view<decltype(boundedView)> == true);
 
-        // range1 is both a view and a range
-        static_assert (std::ranges::range<decltype(range1)> == true);
-        static_assert (std::ranges::view<decltype(range1)> == true);
-
-        // infinite repetition, limited by 'take': 3x 123
-        for (int x : std::views::repeat(123) | std::views::take(3)) {
-            std::print("{} ", x);
-        }
-        std::println(); // Output: 123 123 123
-
-        auto range2 = std::views::repeat(123) | std::views::take(3);
-        for (int x : range2) {
-            std::print("{} ", x);
-        }
-        std::println(); // Output: 123 123 123
-
+        // infinite repetition, limited by 'std::views::take': 3x 123 -> [123, 123, 123]
+        auto infiniteView = std::views::repeat(123) | std::views::take(3);
+        std::println("{}", infiniteView);
     }
 
     // ==========================================================================
 
     void ranges_views_reverse()
     {
-        // std::views::reverse (available since C++20) reverses the iteration order
-        // of a bidirectional range, without copying or swapping elements in memory.
+        // 'std::views::reverse' (also 'std::ranges::views::reverse') is a range adaptor
+        // that reverses the iteration order of a bidirectional range,
+        // without copying or swapping elements in memory.
 
         std::vector<int> numbers = { 10, 20, 30, 40, 50 };
 
-        // Iterate backwards over numbers -> [50, 40, 30, 20, 10]
-        auto rev = numbers | std::views::reverse;
-        std::println("{}", rev);
+        // iterate backwards over numbers -> [50, 40, 30, 20, 10]
+        auto reverseView = numbers | std::views::reverse;
+        std::println("{}", reverseView);
 
-        // Useful for the last N elements in the correct order:
-        // First take the last 3 in reverse (50, 40, 30), then reverse them back -> [30, 40, 50]
-        auto last_three = numbers
+        // useful for the last N elements in the correct order:
+        // first take the last 3 in reverse (50, 40, 30), then reverse them back -> [30, 40, 50]
+        auto lastThreeElements = numbers
             | std::views::reverse
             | std::views::take(3)
             | std::views::reverse;
 
-        std::println("{}", last_three);
+        std::println("{}", lastThreeElements);
     }
 
     // ==========================================================================
 
     void ranges_views_single()
     {
-        // creates a range view containing exactly one single element,
-        // without allocating a container such as an std::vector in memory.
+        // 'std::views::single' (also 'std::ranges::views::single') is a range factory 
+        // that creates a view containing exactly one element of a given value, 
+        // wrapping it as a 'std::ranges::single_view'.
 
-        for (auto n : std::views::single(123)) {
-            std::print("{} ", n);
-        }
-        std::println();
+        auto singleView = std::views::single(123);
+        std::println("{}", singleView);
+
+        std::println("Size: {} - Front: {}", singleView.size(), singleView.front());
     }
 
     // ==========================================================================
 
     void ranges_views_slide()
     {
-        // creates a sliding window of a fixed size n,
-        // which moves forward by exactly one element at each step.
+        // 'std::views::slide' (also 'std::ranges::views::slide') is a range adaptor 
+        // that splits a forward range into overlapping, consecutive windows of
+        // a runtime-specified, fixed size 'n', advancing by 1 element per step.
         // As a result, the generated sub-ranges overlap.
 
         std::vector<int> numbers = { 1, 2, 2, 3, 1, 4, 5, 2 };
 
-        // Creates overlapping windows of size 3: {1,2,3}, {2,3,4}, {3,4,5}
+        // short notation
+        auto slideView = numbers | std::views::slide(3);
+        std::println("{}", slideView);                      // [[1, 2, 2], [2, 2, 3], [2, 3, 1], [3, 1, 4], [1, 4, 5], [4, 5, 2]]
+
+        // detailed notation
         for (auto window : numbers | std::views::slide(3)) {
             std::print("{{ ");
-            for (int n : window) {
+            for (auto n : window) {
                 std::print("{} ", n);
             }
             std::println("}}");
@@ -751,12 +744,20 @@ namespace {
 
     void ranges_views_split_01()
     {
+        // 'std::views::split' ('also std::ranges::views::split') is a range adaptor 
+        // that lazily splits a forward range into subranges wherever a delimiter element
+        // or a pattern matches, excluding the delimiter itself.
+
         std::vector<int> numbers = { 1, 2, 0, 3, 4, 5, 0, 6 };
 
-        // split range at each 0 value
+        // short notation: split range at each 0 value
+        auto slideView = numbers | std::views::split(0);
+        std::println("{}", slideView);                       // [[1, 2], [3, 4, 5], [6]]
+
+        // detailed notation: split range at each 0 value    // { 1 2 } { 3 4 5 } { 6 }
         for (auto group : numbers | std::views::split(0)) {
             std::print("{{ ");
-            for (int n : group) {
+            for (auto n : group) {
                 std::print("{} ", n);
             }
             std::print("}} ");
@@ -766,27 +767,36 @@ namespace {
 
     void ranges_views_split_02()
     {
-        // I would like to store the sub-groups, which are separated by 0,
-        // in a new container of type std::vector<std::vector<int>>
+        // Example: I would like to store the sub-groups, which are separated by 0,
+        // in a new container of type std::vector<std::vector<int>>.
+
+        // Note: Recursive std::ranges::to (C++23):
+        // std::ranges::to<std::vector<std::vector<int>>>()
+        // automatically detects nested ranges and materializes
+        // both the inner subrange views and the outer 'std::views::split' view.
 
         std::vector<int> numbers = { 1, 2, 0, 3, 4, 5, 0, 6 };
 
-        // converts the outer view and the inner subranges into std::vector
+        // converts the outer view and the inner subranges into 'std::vector'
         auto container = numbers
             | std::views::split(0)
             | std::ranges::to<std::vector<std::vector<int>>>();
 
+        // detailed notation
         for (const auto& inner : container) {
             std::print("{{ ");
-            for (int n : inner) {
+            for (auto n : inner) {
                 std::print("{} ", n);
             }
             std::println("}}");
         }
 
-        // Note: Recursive std::ranges::to (C++23): std::ranges::to<std::vector<std::vector<int>>>()
-        // automatically detects nested ranges and materializes
-        // both the inner subrange views and the outer split_view.
+        // { 1 2 }
+        // { 3 4 5 }
+        // { 6 }
+
+        // short notation
+        std::println("{}", container);   // [[1, 2], [3, 4, 5], [6]]
     }
 
     void ranges_views_split()
@@ -799,6 +809,10 @@ namespace {
 
     void ranges_views_string_view()
     {
+        // std::string_view is already a first-class C++20 range, specifically a
+        // contiguous, sized, borrowed view. So it plugs straight into <ranges> algorithms
+        // and std::views pipelines without extra wrapping.
+
         std::string_view sv = "ABC";
 
         auto view = std::views::all(sv);
@@ -821,7 +835,6 @@ namespace {
         std::println();
         std::println();
 
-
         // ===================
 
         std::string_view line = "101,Jack,95";
@@ -833,7 +846,6 @@ namespace {
 
         auto value = *pos;
         std::string_view tmp(*pos);
-
 
         // ===================
 
@@ -870,7 +882,7 @@ namespace {
 
         std::vector<int> numbers = { 10, 20, 30, 40, 50, 60, 70 };
 
-        for (int n : numbers | std::views::stride(3)) {
+        for (auto n : numbers | std::views::stride(3)) {
             std::print("{} ", n);
         }
         std::println();
@@ -907,7 +919,7 @@ namespace {
         std::vector<int> numbers = { 2, 4, 6, 7, 8, 10 };
 
         // takes elements as long as they are even; stops at 7 (8 and 10 are ignored)
-        auto prefix = numbers | std::views::take_while([](int n) { return n % 2 == 0; });
+        auto prefix = numbers | std::views::take_while([](auto n) { return n % 2 == 0; });
 
         std::println("{}", prefix); // Output: [2, 4, 6]
     }
