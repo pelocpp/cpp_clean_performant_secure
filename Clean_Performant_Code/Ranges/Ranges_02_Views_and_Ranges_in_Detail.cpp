@@ -508,34 +508,82 @@ namespace {
         // and a binary callable f, evaluating f(f(...f(init, x1), x2), ..., xn) 
         // (or returning init if the range is empty).
 
-        std::vector<int> vec{ 1, 2, 3, 4 };
+        std::vector<int> vec{ 1, 2, 3, 4, 5 };
 
         // sum (explicit operator, no default like std::accumulate)
-        int sum = std::ranges::fold_left(vec, 0, std::plus<>{}); // 10
+        auto sum = std::ranges::fold_left(vec, 0, std::plus<>{});   // 15 (0 + 1 + 2 + 3 + 4 + 5 = 15)
 
         // slice with iterators
-        int mid_sum = std::ranges::fold_left(vec.begin() + 1, vec.end() - 1, 0, std::plus<>{});       // 5
+        auto mid_sum = std::ranges::fold_left(                      // 9: 0 + 2 + 3 + 4 = 
+            vec.begin() + 1,
+            vec.end() - 1,
+            0, 
+            std::plus<>{}
+        );
 
         // piped view as the input range
-        // pairs | std::views::values yields 2.f, 3.f, and 3.5f on the fly
-        std::vector<std::pair<char, float>> pairs{ { 'A', 2.f },{ 'B', 3.f },{ 'C', 4.f } };
-        float prod = std::ranges::fold_left(pairs | std::views::values, 3.0f, std::multiplies<>{});   // 3.0f * 2.0f * 3.0f * 4.0f = 72.0
+        // 'pairs | std::views::values' yields 2.f, 3.f, and 3.5f on the fly
+        std::vector<std::pair<char, float>> pairs{
+            { 'A', 2.f },
+            { 'B', 3.f },
+            { 'C', 4.f } 
+        };
+
+        float prod = std::ranges::fold_left(                        // 3.0f * 2.0f * 3.0f * 4.0f = 72.0
+            pairs | std::views::values, 3.0f, std::multiplies<>{}
+        );   
 
         // fold to a different type with a lambda
-        auto joined = std::ranges::fold_left(vec, std::string{ "start" }, [](std::string acc, auto x) {
-            return acc + ":" + std::to_string(x);
-            });
+        auto joined = std::ranges::fold_left(                       // "start:1:2:3:4:5"
+            vec, 
+            std::string{ "start" },
+            [](std::string acc, auto x) {
+                return acc + ":" + std::to_string(x);
+            }
+        );
+    }
+
+    void ranges_views_fold_left_02()
+    {
+        std::vector<int> vec{ 1, 2, 3 };
+
+        auto result1 = std::ranges::fold_left_first(vec, std::minus<>{});   // (1 - 2) - 3 = -4
+        std::println("{}", result1.value());    // Output: -4
+    
+        auto result2 = std::ranges::fold_right_last(vec, std::minus<>{});   // 1 - (2 - 3) = 1 - (-2) = 2
+        std::println("{}", result2.value());    // Output: 2
+    }
+
+    void ranges_views_fold_left_03()
+    {
+        std::vector<std::string> vec{ "111", "222", "333" };
+
+        std::string s{ "Start:" };
+
+        auto result1 = std::ranges::fold_left(vec, s, std::plus<>{});
+        std::println("{}", result1);    // Output: "Start:111222333"
+
+        auto result2 = std::ranges::fold_right(vec, s, std::plus<>{});
+        std::println("{}", result2);    // Output: "111222333Start:"
     }
 
     void ranges_views_fold_left()
     {
         ranges_views_fold_left_01();
+        ranges_views_fold_left_02();
+        ranges_views_fold_left_03();
     }
 
     // ==========================================================================
 
     void ranges_views_iota_view()
     {
+        // std::views::iota is a range factory that lazily generates a sequence
+        // of values by repeatedly incrementing a starting value;
+        // it produces a 'std::ranges::iota_view' which can be either
+        // bounded (half-open [start, bound)) or unbounded(infinite)
+        // without allocating a container
+
         // bounded range: generates numbers from 1 up to (but not including) 6
         for (auto n : std::views::iota(1, 6)) {
             std::print("{} ", n);
@@ -554,15 +602,17 @@ namespace {
         // works too
         std::println("{}", infiniteSequence);
         std::println("{:n}", infiniteSequence);    // omits the outer square brackets []
-        std::println("{::04d}", infiniteSequence); // passes a format specifier (with a double colon) on to each individual element (in this case, 4 digits with leading zeros)
+        std::println("{::04d}", infiniteSequence); // passes a format specifier (with a double colon)
+                                                   // on to each individual element
+                                                   // (in this case, 4 digits with leading zeros)
     }
 
     // ==========================================================================
 
     void ranges_views_join_01()
     {
-        // flattens a range of ranges into a single, lazily evaluated sequence
-        // without any copies or intermediate containers
+        // 'std::views::join' is a range adaptor that flattens a range of ranges
+        // into a single lazy view without copying or allocating
 
         std::vector<std::vector<int>> nestedRange = {
             { 1, 2 },
@@ -570,22 +620,21 @@ namespace {
             { 4, 5, 6 }
         };
 
-        for (auto n : nestedRange | std::views::join) {
-            std::print("{} ", n);
-        }
-        std::println();
+        auto view = nestedRange | std::views::join;
+
+        std::println("{}", view);      // Output: [1, 2, 3, 4, 5, 6]
     }
 
     void ranges_views_join_02()
     {
-        // std::views::join_with:
+        // 'std::views::join_with' is a range adaptor that 
         // flattens a range of ranges while inserting a delimiter,
         // either a single element or a range, between each sub-range
 
         using namespace std::string_view_literals;
 
         // join numbers with a single-element delimiter (0)
-        std::vector<std::vector<int>> rows{ { 1, 2 },{ 3, 4 },{ 5, 6 } };
+        std::vector<std::vector<int>> rows{ { 1, 2 }, { 3, 4 }, { 5, 6 } };
         auto flat = rows | std::views::join_with(0);
         std::println("{}", flat);                               // [1, 2, 0, 3, 4, 0, 5, 6]
 
@@ -594,7 +643,7 @@ namespace {
         auto joined = words | std::views::join_with(", "sv);
         std::println("{}", joined);                             // ['A', 'A', 'A', ',', ' ', 'B', 'B', 'B', ',', ' ', 'C', 'C', 'C']
 
-        // materialize into a std::string (C++23 ranges::to)
+        // materialize into a std::string ('std::ranges::to')
         auto text = joined | std::ranges::to<std::string>();
         std::println("{}", text);                               // AAA, BBB, CCC
     }
