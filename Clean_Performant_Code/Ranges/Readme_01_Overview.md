@@ -14,23 +14,27 @@
 
   * [Allgemeines](#link1)
   * [Was ist ein *Range*](#link2)
-  * [*Ranges* versus traditionelle Iteratoren im Vergleich](#link3)
-  * [Ranges und Concepts (Bereiche und Konzepte)](#link4)
-  * [Bereichsadaptoren (*Range Adaptors*) und Ansichten (*Views*)](#link5)
-  * [Alternative Syntax für Ansichten](#link6)
-  * [Pipelines von Bereichen und Ansichten](#link7)
-  * [Ansichten können auf einen Bereich auch schreibend zugreifen](#link8)
-  * [*Lazy Evaluation* (*Lazy* Auswertung)](#link9)
-  * [*Eager Evaluation* (*Gierige* Auswertung)](#link10)
-  * [Begrenzte vs. unbegrenzte (unendliche) Ranges](#link11)
-  * [Projektionen (*Projections*)](#link12)
-  * [Sentinels](#link13)
-  * [*Dangling Iterators* / *Borrowed Iterators* ](#link14)
-  * [`std::map`: Views für Schlüssel und Werte von Assoziativ-Containern](#link15)
-  * [`std::views::common`](#link16)
-  * [Das Trio `std::all_of`, `std::any_of` und `std::none_of`](#link17)
-  * [Ein Zeitvergleich](#link18)
-  * [Literatur](#link19)
+  * [Traditionelle Iteratoren versus *Ranges* im Vergleich](#link3)
+	* Verbesserung der Lesbarkeit
+	* Verknüpfung (Komposition) von mehreren Funktionen
+	* Verbesserung in der Qualität der Fehlermeldungen
+  * [Bereichsadaptoren (*Range Adaptors*) und Ansichten (*Views*)](#link4)
+  * [Alternative Syntax für Ansichten](#link5)
+	* Optimierungen durch Range Adaptoren
+	* Unterstützung für den Pipe-Operator (`|`)
+  * [Pipelines von Bereichen und Ansichten](#link6)
+  * [Ansichten können auf einen Bereich auch schreibend zugreifen](#link7)
+  * [*Lazy Evaluation* (*Lazy* Auswertung)](#link8)
+  * [*Eager Evaluation* (*Gierige* Auswertung)](#link9)
+  * [Begrenzte vs. unbegrenzte (unendliche) Ranges](#link10)
+  * [Projektionen (*Projections*)](#link11)
+  * [Sentinels](#link12)
+  * [*Dangling Iterators* / *Borrowed Iterators* ](#link13)
+  * [`std::map`: Views für Schlüssel und Werte von Assoziativ-Containern](#link14)
+  * [`std::views::common`](#link15)
+  * [Das Trio `std::all_of`, `std::any_of` und `std::none_of`](#link16)
+  * [Ein Zeitvergleich](#link17)
+  * [Literatur](#link18)
 
 ---
 
@@ -82,7 +86,9 @@ Die Datentypen der `std::ranges`-Bibliothek liegen im Namensraum `std::ranges`.
 
 ---
 
-## *Ranges* versus traditionelle Iteratoren im Vergleich  <a name="link3"></a>
+## Traditionelle Iteratoren versus *Ranges* im Vergleich <a name="link3"></a>
+
+### Verbesserung der Lesbarkeit
 
 Traditionelle STL-Algorithmen verwenden Iteratorenpaare zur Bezeichnung von Bereichen.
 
@@ -99,6 +105,8 @@ Dies kann fehleranfällig sein und ist darüber hinaus etwas &bdquo;*geschwätzi
 06: );
 ```
 
+Mit *Ranges* kann man das Beispiel kürzer formulieren.
+
 *Beispiel*:
 
 ```cpp
@@ -107,9 +115,78 @@ Dies kann fehleranfällig sein und ist darüber hinaus etwas &bdquo;*geschwätzi
 03: std::ranges::sort(numbers);
 ```
 
----
+### Verknüpfung (Komposition) von mehreren Funktionen
 
-## Ranges und Concepts (Bereiche und Konzepte) <a name="link4"></a>
+In der funktionalen Programmierung gibt es die so genannte &ldquo;Komposition von Funktionen&rdquo;:
+
+  * Unter der &ldquo;Komposition von Funktionen&rdquo; versteht man in der funktionalen Programmierung
+    die Möglichkeit, einfache &ndash; oder wie es im Fachjargon heißt: *pure* &ndash; Funktionen zu kombinieren,
+    um kompliziertere Funktionen zu bilden.
+
+  * Wie bei der üblichen Zusammensetzung von Funktionen in der Mathematik wird das Ergebnis einer Funktion als Argument der nächsten übergeben,
+    und das Ergebnis der letzten ist das Ergebnis des Ganzen.
+
+In C++ mit Berücksichtigung der STL ist es zwar möglich, stilistisch
+zu einem gewisssen Grad in die Richtung &rdquo;funktionaler Programmierung&rdquo; vorzudringen,
+zum Beispiel mit den STL-Algorithmen `std::copy_if`, `std::accumulate` und `std::transform`,
+spätestens bei der Komposition von Funktionen sind diese Ansätze dann aber zum scheitern verurteilt.
+
+Dies sei an einem Beispiel verdeutlicht: 
+
+```cpp
+01: std::vector<int> numbers{ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 };
+02: 
+03: std::vector<int> evenNumbers{};
+04: 
+05: std::copy_if(
+06:     numbers.begin(),
+07:     numbers.end(),
+08:     std::back_inserter(evenNumbers),
+09:     [](int n) -> bool { return n % 2 == 0; }
+10: );
+11: 
+12: std::vector<int> squares{};
+13: 
+14: std::transform(
+15:     evenNumbers.begin(),
+16:     evenNumbers.end(),
+17:     std::back_inserter(squares),
+18:     [](int n) -> int { return n * n; }
+19: );
+20: 
+21: for (auto n : squares) {
+22:     std::print("{} ", n);
+23: }
+24: std::println();
+```
+
+Was immer diese Folge von Anweisungen auch tut
+(Ermittlung einer Reihe von geraden Zahlen mit anschließender Quadrierung),
+mit der Bibliothek `<ranges>` lässt sich das erheblich eleganter formulieren:
+
+```cpp
+01: std::vector<int> numbers{ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 };
+02: 
+03: auto results = numbers
+04:     | std::ranges::views::filter([](int n) -> bool { return n % 2 == 0; })
+05:     | std::ranges::views::transform([](int n) { return n * n; });
+06: 
+07: for (auto n : results) {
+08:     std::print("{} ", n);
+09: }
+10: std::println();
+```
+
+Diesen Ausdruck muss man von links nach rechts lesen.
+Das Pipe-Symbol `|` steht für die Verknüpfung von Funktionen:
+Zuerst werden alle Elemente akzeptiert, die gerade sind (`std::ranges::views::filter([](int n) { return n % 2 == 0; })`).
+Danach wird jedes verbleibende Element quadriert
+(`std::ranges::views::transform([](int n) { return n * n; })`).
+Dieses kleine Beispiel demonstriert zum einen die Funktionskomposition,
+zum anderen agiert diese Funktionskomposition direkt auf dem Container.
+Es sind also nicht, wie im klassischen Beispiel zuvor, temporäre Zwischencontainer notwendig.
+
+### Verbesserung in der Qualität der Fehlermeldungen
 
 Der Gebrauch von *Range Concepts* trägt dazu bei, bessere und verständlichere Fehlermeldungen zu generieren.
 Die Fehlermeldungen, die bei klassischem C++ und der STL erscheinen,
@@ -164,7 +241,7 @@ Dieses Mal finden wir die Zeilennummer 20 und die korrekte Zuordnung zur Quellda
 
 ---
 
-## Bereichsadaptoren (*Range Adaptors*) und Ansichten (*Views*) <a name="link5"></a>
+## Bereichsadaptoren (*Range Adaptors*) und Ansichten (*Views*) <a name="link4"></a>
 
 Um mit Bereichen (*Ranges*) zu arbeiten, führt die Ranges Bibliothek das Konzept der &bdquo;Views&rdquo; (Ansichten) ein.
 &bdquo;Views&rdquo; sind so genannte *Lightweight Ranges* (*leichtgewichtige Bereiche*),
@@ -222,7 +299,7 @@ während der Operator `*` den Zugriff auf die jeweiligen Werte ermöglicht.
 
 ---
 
-## Alternative Syntax für Ansichten <a name="link6"></a>
+## Alternative Syntax für Ansichten <a name="link5"></a>
 
 Es gibt eine alternative Syntax für den Aufruf von Range-Adaptoren,
 die auf einem als einzelnes Argument übergebenen Range operieren:
@@ -259,8 +336,6 @@ Es wird jeweils ein `std::ranges::take_view`-Objekt erzeugt und die Ausgabe ist 
 Der Unterschied liegt darin, wie das Objekt erzeugt wird &ndash; und welche Vorteile `std::views::take` in komplexeren Szenarien bietet.
 Hier sind die Unterschiede im Detail:
 
-#### Funktionsobjekt vs. Klassentemplate
-
   * `std::views::take`<br />Das ist ein globales Funktionsobjekt, das so genannte *Range Adaptor Closure Object* (*Customization Point Object*).
 	 Wenn man es aufruft, entscheidet es intelligent, was die beste Rückgabe ist.
   * `std::ranges::take_view`<br />Das ist die eigentliche Klasse des View-Typs (ein Klassentemplate). Hier ruft man direkt den Konstruktor auf.
@@ -269,7 +344,7 @@ Wir machen die Beobachtung, dass Views normalerweise nicht mit ihren Konstruktor
 sondern durch *Range Adaptoren* (Bereichsadaptoren) erstellt werden. 
 Hierfür sprechen einige Gründe.
 
-##### 1. Optimierungen durch Range Adaptoren
+### Optimierungen durch Range Adaptoren
 
 In der Regel sollte man die vorhandenen Bereichsadaptoren verwenden, um Views zu erstellen und zu initialisieren.
 Sie sind einfacher zu handhaben, agieren oft &bdquo;intelligenter&rdquo; und bieten unter Umständen Optimierungen.
@@ -285,7 +360,7 @@ falls es sich bei dem übergebenen Bereich bereits um einen `std::string_view` h
 
 `std::ranges::take_view{ numbers, 3 }` hingegen erzwingt immer die Erstellung einer `take_view`-Instanz &ndash; ohne diese Optimierungen.
 
-##### 2. Unterstützung für den Pipe-Operator (`|`)
+### Unterstützung für den Pipe-Operator (`|`)
 
 Nur `std::views::take` funktioniert als *Range Adaptor Closure Object* mit dem Pipe-Operator,
 was das Verketten von Operationen deutlich lesbarer macht:
@@ -310,7 +385,7 @@ da es lesbarer ist, sich verketten lässt und unter der Haube oft effizientere T
 
 ---
 
-## Pipelines von Bereichen und Ansichten <a name="link7"></a>
+## Pipelines von Bereichen und Ansichten <a name="link6"></a>
 
 Da es sich bei einer Ansicht um einen Bereich handelt,
 kann man eine Ansicht als Argument für eine andere Ansicht verwenden,
@@ -409,7 +484,7 @@ die übermäßige Verschachtelung führt zu Lesbarkeits- und Wartungsproblemen:
 
 ---
 
-## Ansichten können auf einen Bereich auch schreibend zugreifen <a name="link8"></a>
+## Ansichten können auf einen Bereich auch schreibend zugreifen <a name="link7"></a>
 
 Ansichten haben üblicherweise Referenzsemantik.
 Das bedeutet, dass Ansichten prinzipiell sowohl zum Lesen als auch zum Schreiben verwendet werden können.
@@ -484,7 +559,7 @@ Ausgabe:
 
 ---
 
-## *Lazy Evaluation* (*Lazy* Auswertung) <a name="link9"></a>
+## *Lazy Evaluation* (*Lazy* Auswertung) <a name="link8"></a>
 
 Wir halten in Bezug auf Ansichten fest:
 
@@ -563,7 +638,7 @@ Ein weiteres Beispiel zur Berechnung von Primzahlen:
 
 ---
 
-## *Eager Evaluation* (*Gierige* Auswertung) <a name="link10"></a>
+## *Eager Evaluation* (*Gierige* Auswertung) <a name="link9"></a>
 
 Ab C++ 23 gibt es mit `std::ranges::to` eine einfache Möglichkeit,
 dass eine View *gierig* ausgewertet wird und das Ergebnis in einem Container gespeichert wird.
@@ -610,7 +685,7 @@ HELLO WORLD
 
 ---
 
-## Begrenzte vs. unbegrenzte (unendliche) Ranges <a name="link11"></a>
+## Begrenzte vs. unbegrenzte (unendliche) Ranges <a name="link10"></a>
 
 `std::views::iota` kann als eine *Range-Factory* angesehen werden,
 die eine Sequenz von Elementen generiert, indem sie einen Anfangswert wiederholt inkrementiert.
@@ -644,7 +719,7 @@ wenn dieser angefordert wird.
 
 ---
 
-## Projektionen (*Projections*) <a name="link12"></a>
+## Projektionen (*Projections*) <a name="link11"></a>
 
 Viele bereichsbasierte Algorithmen haben einen so genannten *Projektionsparameter*,
   einen Rückruf, der jedes Element vor der Verarbeitung transformiert.
@@ -743,7 +818,7 @@ Viele bereichsbasierte Algorithmen haben einen so genannten *Projektionsparamete
 
 ---
 
-## Sentinels <a name="link13"></a>
+## Sentinels <a name="link12"></a>
 
 *Sentinels* stellen das Ende eines Bereichs dar:
 
@@ -865,7 +940,7 @@ H e l l o ,   W o r l d !
 
 ---
 
-## *Dangling Iterators* / *Borrowed Iterators* <a name="link14"></a>
+## *Dangling Iterators* / *Borrowed Iterators* <a name="link13"></a>
 
 Wenn man einen temporären Bereich an einen Algorithmus übergibt, der einen Iterator zurückgibt,
 ist der zurückgegebene Iterator am Ende der Anweisung ungültig, da der Bereich in der Zwischenzeit zerstört worden ist.
@@ -930,7 +1005,7 @@ Value 3 found!
 
 ---
 
-## `std::map`: Views für Schlüssel und Werte von Assoziativ-Containern <a name="link15"></a>
+## `std::map`: Views für Schlüssel und Werte von Assoziativ-Containern <a name="link14"></a>
 
 Mit *Ranges* ist es erheblich leichter, auf die Schlüssel und Werte von
 Assoziativ-Containern wie `std::map`, `unordered_map`, etc. zugreifen zu können. 
@@ -1004,7 +1079,7 @@ five four one three two
 
 ---
 
-## `std::views::common` <a name="link16"></a>
+## `std::views::common` <a name="link15"></a>
 
 Der Gebrauch von `std::views::common` ermöglicht
 
@@ -1041,7 +1116,7 @@ Sum: 30
 
 ---
 
-## Das Trio `std::all_of`, `std::any_of` und `std::none_of` <a name="link17"></a>
+## Das Trio `std::all_of`, `std::any_of` und `std::none_of` <a name="link16"></a>
 
   * Das Trio der booleschen Algorithmen `std::all_of`, `std::any_of` und `std::none_of`
   liefert die entsprechenden booleschen Reduktionen auf der Grundlage eines unären Prädikats.
@@ -1116,7 +1191,7 @@ all_of:  true
 
 ---
 
-## Ein Zeitvergleich <a name="link18"></a>
+## Ein Zeitvergleich <a name="link17"></a>
 
 Wann kann man bei Verwendung der *ranges*-Bibliothek Zeit einsparen?
 Zum Beispiel bei der Vermeidung von Zwischenspeichern, wenn der Arbeitsaufwand pro Element gering ist.
@@ -1221,7 +1296,7 @@ Elapsed time: 62 milliseconds.
 
 ---
 
-## Literatur  <a name="link19"></a>
+## Literatur  <a name="link18"></a>
 
 Die Beispiele und Anregungen dieses Abschnitts wurden sehr stark inspiriert von dem Aufsatz
 [&bdquo;C++ 20 Ranges. Practical examples&rdquo;](https://indico.gsi.de/event/19561/contributions/78837/attachments/46921/67160/cpp_ranges.pdf)

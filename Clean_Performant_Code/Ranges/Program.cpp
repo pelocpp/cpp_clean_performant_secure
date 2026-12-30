@@ -9,10 +9,10 @@ extern void ranges_04_custom_view_implementation();
 
 int main()
 {
-    //ranges_01_overview();
+    ranges_01_overview();
     ranges_02_views_and_ranges();
-    //ranges_03_examples();
-    //ranges_04_custom_view_implementation();
+    ranges_03_examples();
+    ranges_04_custom_view_implementation();
 
     return 0;
 }

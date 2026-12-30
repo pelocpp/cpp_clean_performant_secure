@@ -156,7 +156,7 @@ namespace {
         for (int n : numbers | my::twice) {
             std::print("{} ", n);
         }
-        std::println("");
+        std::println();
 
         // 2) combined with standard views
         auto pipeline = numbers
@@ -167,13 +167,13 @@ namespace {
         for (int n : pipeline) {
             std::print("{} ", n);
         }
-        std::println("");
+        std::println();
 
         // 3) infinite range: begin and end have different types
         for (int n : std::views::iota(1) | my::twice | std::views::take(7)) {
             std::print("{} ", n);
         }
-        std::println("");
+        std::println();
 
         // 4) size() and the members inherited from view_interface
         auto view = numbers | my::twice;
@@ -183,7 +183,7 @@ namespace {
         for (int n : std::views::iota(1, 3) | my::twice | my::twice) {
             std::print("{} ", n);
         }
-        std::println("");
+        std::println();
 
         static_assert(std::ranges::forward_range<decltype(view)>);
         static_assert(std::ranges::view<decltype(view)>);
@@ -200,7 +200,7 @@ namespace {
         for (int n : view) {
             std::print("{} ", n);
         }
-        std::println("");
+        std::println();
     }
 }
 

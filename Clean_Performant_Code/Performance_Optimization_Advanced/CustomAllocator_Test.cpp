@@ -59,7 +59,7 @@ namespace Custom_Allocator_Test {
         for (int i : vec) {
             std::print("{} ", i);
         }
-        std::println("");
+        std::println();
 
         std::println("Resizing vector to 1 element:");
         vec.resize(1);

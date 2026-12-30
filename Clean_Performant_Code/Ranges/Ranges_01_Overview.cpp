@@ -54,7 +54,7 @@ namespace {
     // The algorithm std::sort expects a random-access range
     // Compilation error "random_access_range not satisfied"
 
-    void stl_example_without_use_of_concepts()
+    void comparison_stl_example_without_use_of_concepts()
     {
         std::list<int> numbers{ 5, 6, 1, 3, 7 };
 
@@ -64,16 +64,67 @@ namespace {
         //);
     }
 
-    void ranges_example_with_use_of_concepts()
+    void comparison_ranges_example_with_use_of_concepts()
     {
         std::list<int> numbers{ 5, 6, 1, 3, 7 };
         //std::ranges::sort(numbers);
     }
 
-    void ranges_example_concepts()
+    void comparison_ranges_with_concepts()
     {
-        stl_example_without_use_of_concepts();
-        ranges_example_with_use_of_concepts();
+        comparison_stl_example_without_use_of_concepts();
+        comparison_ranges_example_with_use_of_concepts();
+    }
+
+    // =======================================================================
+    // Composition of functions
+
+    void comparison_composition_of_functions_classic_style() {
+
+        std::vector<int> numbers{ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 };
+
+        std::vector<int> evenNumbers{};
+
+        std::copy_if(
+            numbers.begin(),
+            numbers.end(),
+            std::back_inserter(evenNumbers),
+            [](int n) -> bool { return n % 2 == 0; }
+        );
+
+        std::vector<int> squares{};
+
+        std::transform(
+            evenNumbers.begin(),
+            evenNumbers.end(),
+            std::back_inserter(squares),
+            [](int n) -> int { return n * n; }
+        );
+
+        for (auto n : squares) {
+            std::print("{} ", n);
+        }
+        std::println();
+    }
+
+    void comparison_composition_of_functions_ranges_style() {
+
+        std::vector<int> numbers{ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 };
+
+        auto results = numbers
+            | std::ranges::views::filter([](int n) -> bool { return n % 2 == 0; })
+            | std::ranges::views::transform([](int n) { return n * n; });
+
+        for (auto n : results) {
+            std::print("{} ", n);
+        }
+        std::println();
+    }
+
+    void comparison_composition_of_functions()
+    {
+        comparison_composition_of_functions_classic_style();
+        comparison_composition_of_functions_ranges_style();
     }
 
     // =======================================================================
@@ -919,7 +970,9 @@ namespace {
 void ranges_01_overview()
 {
     comparison_iterators_vs_ranges();
-    ranges_example_concepts();
+    comparison_ranges_with_concepts();
+    comparison_composition_of_functions();
+
     ranges_views_and_range_adaptors();
     ranges_views_and_range_adaptors_two_similar_notations();
     ranges_views_and_pipelines_conceptual_example_classic_style();

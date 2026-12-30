@@ -878,42 +878,42 @@ namespace {
 
     void ranges_views_stride()
     {
-        // selects every nth element of a range, starting with the very first element (index 0, n, 2*n, ...).
+        // 'std::views::stride' is a range adaptor that creates a view
+        // containing every n-th element of an underlying range,
+        // starting with the very first element (index 0, n, 2*n, ...).
 
         std::vector<int> numbers = { 10, 20, 30, 40, 50, 60, 70 };
 
-        for (auto n : numbers | std::views::stride(3)) {
-            std::print("{} ", n);
-        }
-        std::println();
+        std::println("{}", numbers | std::views::stride(3));   // [10, 40, 70]
     }
 
     // ==========================================================================
 
     void ranges_views_subrange()
     {
-        // in C++20, std::ranges::subrange represents a view over a portion of an existing range.
-        // It is essentially a pair of iterators (begin and end).
+        // 'std::ranges::subrange' is a non-owning view that wraps an iterator
+        // and a sentinel into a single 'ranges::view'.
+        // So a 'std::ranges::subrange' is essentially a pair of iterators (begin and end).
 
         std::vector<int> numbers{ 10, 20, 30, 40, 50 };
 
-        // Create a subrange from the 2nd to the 4th element
+        // create a subrange from the 2nd to the 4th element
         auto sub = std::ranges::subrange(
             numbers.begin() + 1,
             numbers.begin() + 4
         );
 
         // print the subrange
-        std::println("{}", sub);
+        std::println("{}", sub);   // [20, 30, 40]
     }
 
     // ==========================================================================
 
     void ranges_views_take_while()
     {
-        // 'std::views::take_while' (available since C++20) yields elements from the beginning
-        // of a range as long as a predicate returns 'true' upon encountering the first element
-        // for which the predicate returns 'false',
+        // 'std::views::take_while' yields elements from the beginning
+        // of a range as long as a predicate returns 'true' upon encountering
+        // the first element for which the predicate returns 'false';
         // the view terminates immediately and ignores the entire remainder.
 
         std::vector<int> numbers = { 2, 4, 6, 7, 8, 10 };
@@ -928,8 +928,9 @@ namespace {
 
     void ranges_views_zip_01()
     {
-        // combines two or more ranges element-wise into a view of tuples (std::tuple),
-        // with iteration ending automatically as soon as the shortest range is exhausted.
+        // 'std::views::zip' is a range adaptor that combines multiple ranges
+        // element-by-element into a single view of 'std::tuple' references,
+        // stopping as soon as the shortest range ends.
 
         std::vector<int> ids = { 101, 102, 103, 104 };
 
@@ -941,40 +942,42 @@ namespace {
         }
         std::println();
 
+        // 101: Sepp
+        // 102 : Anton
+        // 103 : Sepp
+
         // shorter
-        std::println("{}", std::views::zip(ids, names));
+        std::println("{}", std::views::zip(ids, names));      // [(101, "Sepp"), (102, "Anton"), (103, "Sepp")]
     }
 
     void ranges_views_zip_02()
     {
-        // combines two or more ranges element-wise into a view of tuples (std::tuple),
-        // with iteration ending automatically as soon as the shortest range is exhausted.
-
         std::vector<int> ids = { 101, 102, 103, 104 };
 
         std::vector<std::string> names = { "Sepp", "Anton", "Sepp" };
 
-        // Materialized as std::vector<std::tuple<int, std::string>> (actual copies of the values)
+        // materialized as std::vector<std::tuple<int, std::string>>
+        // (actual copies of the values)
         auto vec = std::views::zip(ids, names)
             | std::ranges::to<std::vector<std::tuple<int, std::string>>>();
 
         for (const auto& [id, name] : vec) {
             std::println("{}: {}", id, name);
         }
-
         std::println();
+    
+        // shorter
+        std::println("{}", vec);        // [(101, "Sepp"), (102, "Anton"), (103, "Sepp")]
+    
     }
 
     void ranges_views_zip_03()
     {
-        // combines two or more ranges element-wise into a view of tuples (std::tuple),
-        // with iteration ending automatically as soon as the shortest range is exhausted.
-
         std::vector<int> ids = { 101, 102, 103, 104 };
 
         std::vector<std::string> names = { "Sepp", "Anton", "Sepp" };
 
-        // Trying to avoid copies
+        // trying to avoid copies
         auto vec = std::views::zip(ids, names)
             | std::ranges::to<std::vector<std::tuple<int&, std::string&>>>();
 
